@@ -1,0 +1,356 @@
+<!-- HEADER TRANG GÓI DỊCH VỤ -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-2">
+      <i class="bi bi-gem me-1"></i> BẢN QUYỀN SAAS DOANH NGHIỆP SME
+    </span>
+    <h2 class="fw-bold mb-1">Gói Dịch Vụ Quản Trị Nhân Sự & Bản Quyền SaaS</h2>
+    <p class="text-muted small mb-0">
+      Mở khóa không gian làm việc số, phân quyền nhân sự, cổng chấm công, bảng lương tự động và kết nối kênh chat với Admin Web.
+    </p>
+  </div>
+
+  <% if (locals.currentUser?.role === 'admin') { %>
+    <div>
+      <button class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#addPackageModal">
+        <i class="bi bi-plus-circle me-1"></i> Thêm Gói Bản Quyền Mới
+      </button>
+    </div>
+  <% } %>
+</div>
+
+<!-- THANH CẢNH BÁO / HƯỚNG DẪN DÀNH CHO ADMIN WEB -->
+<% if (locals.currentUser?.role === 'admin') { %>
+  <div class="alert alert-info bg-info-subtle border-0 rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between shadow-xs">
+    <div class="d-flex align-items-center">
+      <div class="bg-info text-white rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+        <i class="bi bi-gear-fill fs-5"></i>
+      </div>
+      <div>
+        <strong class="text-dark d-block">Chế Độ Quản Trị Hệ Thống: Quản Lý & Chỉnh Sửa Gói Dịch Vụ</strong>
+        <small class="text-muted">Bạn có toàn quyền chỉnh sửa Tên gói, Giá tiền, Thời hạn bản quyền, Giới hạn nhân sự, Tính năng hoặc Tạm ẩn / Xóa các gói bản quyền.</small>
+      </div>
+    </div>
+    <span class="badge bg-primary rounded-pill px-3 py-2 fw-semibold">
+      <%= Object.keys(packages).length %> Gói Hệ Thống
+    </span>
+  </div>
+<% } %>
+
+<!-- LƯỚI DANH SÁCH CÁC GÓI BẢN QUYỀN -->
+<div class="row g-4 justify-content-center">
+  <% Object.keys(packages).forEach(key => { 
+      const pkg = packages[key];
+      const isFeatured = key === 'vip_6_months';
+  %>
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm package-card <%= isFeatured ? 'featured border border-2 border-primary' : '' %> p-4 text-center position-relative rounded-4" style="background: <%= pkg.isActive === false ? '#f8fafc' : '#ffffff' %>;">
+        
+        <!-- Huy hiệu nổi bật -->
+        <% if (pkg.badge) { %>
+          <div class="position-absolute top-0 start-50 translate-middle">
+            <span class="badge <%= pkg.badgeClass || 'bg-primary text-white' %> px-3 py-1 rounded-pill shadow-sm"><%= pkg.badge %></span>
+          </div>
+        <% } %>
+
+        <!-- Trạng thái nếu bị ẩn -->
+        <% if (pkg.isActive === false) { %>
+          <div class="position-absolute top-0 end-0 m-3">
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">TẠM ẨN</span>
+          </div>
+        <% } %>
+
+        <h5 class="fw-bold mt-2 <%= isFeatured ? 'text-primary' : 'text-dark' %>"><%= pkg.name %></h5>
+        <p class="text-muted small" style="min-height: 40px;"><%= pkg.description %></p>
+        
+        <div class="my-3 p-3 bg-light rounded-3">
+          <div class="fs-2 fw-bold <%= isFeatured ? 'text-danger' : 'text-primary' %>">
+            <%= Number(pkg.amount).toLocaleString('vi-VN') %> <small class="fs-6 text-muted">VNĐ</small>
+          </div>
+          <span class="text-muted small d-block">
+            Thời hạn: <strong><%= pkg.durationDays %> ngày</strong> &nbsp;|&nbsp; Quy mô: <strong><%= pkg.employeeLimit || 50 %> nhân sự</strong>
+          </span>
+          <div class="mt-2">
+            <span class="badge bg-white text-primary border border-primary-subtle shadow-xs py-1 px-2" style="font-size: 0.75rem;">
+              <i class="bi bi-paperclip me-1"></i>Hạn mức gửi file Chat: <strong><%= pkg.maxFileSizeGB || (pkg.durationDays >= 365 ? 10 : (pkg.durationDays >= 180 ? 5 : 1)) %> GB</strong>
+            </span>
+          </div>
+        </div>
+
+        <ul class="list-unstyled text-start small mb-4 flex-grow-1">
+          <% (pkg.features || []).forEach(feat => { %>
+            <li class="mb-2 d-flex align-items-start">
+              <i class="bi bi-check-circle-fill text-success me-2 mt-1 flex-shrink-0"></i>
+              <span><%= feat %></span>
+            </li>
+          <% }); %>
+        </ul>
+
+        <div class="mt-auto">
+          <!-- Nút Mua / Nâng Cấp cho Doanh nghiệp & Quản lý (Admin toàn quyền không cần mua) -->
+          <% if (locals.currentUser?.role !== 'admin') { %>
+            <a href="/payment/checkout?package=<%= key %>" class="btn <%= isFeatured ? 'btn-primary' : 'btn-outline-primary' %> w-100 py-2 fw-bold shadow-sm rounded-pill mb-2">
+              <i class="bi bi-wallet2 me-1"></i> Thanh Toán / Nâng Cấp Ngay
+            </a>
+          <% } else { %>
+            <div class="alert alert-secondary py-2 px-3 small rounded-pill mb-2 text-muted fw-semibold border-0 text-center">
+              <i class="bi bi-shield-check text-primary me-1"></i> Admin toàn quyền (Không cần mua)
+            </div>
+          <% } %>
+
+          <!-- KHỐI QUẢN TRỊ DÀNH CHO ADMIN WEB (CHỈNH SỬA / KHÓA / XÓA) -->
+          <% if (locals.currentUser?.role === 'admin') { %>
+            <div class="pt-2 border-top mt-2 d-flex gap-1 justify-content-center">
+              <!-- Nút Sửa Gói -->
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-pkg='<%- JSON.stringify(pkg).replace(/'/g, "&#39;") %>' onclick="openEditPackageModal(this)">
+                <i class="bi bi-pencil-square me-1"></i> Sửa Gói
+              </button>
+
+              <!-- Nút Bật / Tắt Gói -->
+              <form action="/payment/packages/toggle/<%= pkg._id || key %>" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-sm <%= pkg.isActive === false ? 'btn-outline-success' : 'btn-outline-warning' %> rounded-pill px-2" title="<%= pkg.isActive === false ? 'Mở bán gói' : 'Tạm ẩn gói' %>">
+                  <i class="bi <%= pkg.isActive === false ? 'bi-eye-fill' : 'bi-eye-slash-fill' %>"></i>
+                </button>
+              </form>
+
+              <!-- Nút Xóa Gói -->
+              <form action="/payment/packages/delete/<%= pkg._id || key %>" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa gói này khỏi hệ thống?')">
+                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2" title="Xóa gói">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: THÊM GÓI BẢN QUYỀN MỚI (ADMIN) -->
+<!-- ========================================== -->
+<div class="modal fade" id="addPackageModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-plus-circle me-2"></i>Thêm Gói Bản Quyền Dịch Vụ Mới
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form action="/payment/packages/add" method="POST">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Mã Định Danh Gói (Unique Key) <span class="text-danger">*</span></label>
+              <input type="text" class="form-control font-monospace" name="packageKey" placeholder="VD: vip_3_months, vip_pro_500" required>
+              <div class="form-text" style="font-size: 0.72rem;">Chỉ gồm chữ thường, số, dấu gạch dưới (a-z, 0-9, _)</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Tên Gói Bản Quyền <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name" placeholder="VD: Gói Doanh Nghiệp Tăng Tốc (3 Tháng)" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Giá Tiền (VNĐ) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control fw-bold text-primary" name="amount" placeholder="VD: 150000" min="0" step="1000" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Thời Hạn (Số Ngày) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" name="durationDays" placeholder="VD: 90" min="1" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Hạn Mức Nhân Viên</label>
+              <input type="number" class="form-control" name="employeeLimit" placeholder="VD: 100" min="1" value="50">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Hạn Mức File Chat (GB)</label>
+              <select class="form-select fw-semibold text-primary" name="maxFileSizeGB">
+                <option value="1">1 GB (Bé nhất - Starter)</option>
+                <option value="5">5 GB (Trung bình - Growth)</option>
+                <option value="10">10 GB (Lớn nhất - Enterprise)</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Huy Hiệu Nổi Bật (Badge)</label>
+              <input type="text" class="form-control" name="badge" placeholder="VD: PHỔ BIẾN NHẤT, KHUYÊN DÙNG">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Màu Huy Hiệu (Badge Class)</label>
+              <select class="form-select" name="badgeClass">
+                <option value="bg-primary text-white">Xanh Dương (Primary)</option>
+                <option value="bg-danger text-white">Đỏ Nổi Bật (Danger - Hot)</option>
+                <option value="bg-success text-white">Xanh Lá (Success - Tiết Kiệm)</option>
+                <option value="bg-warning text-dark">Vàng Hoàng Gia (Warning - VIP)</option>
+                <option value="bg-dark text-white">Đen Cao Cấp (Dark Enterprise)</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Mô Tả Ngắn Gọn Về Gói</label>
+              <input type="text" class="form-control" name="description" placeholder="VD: Giải pháp hoàn hảo cho doanh nghiệp vừa và nhỏ tối ưu hóa chấm công và bảng lương">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Danh Sách Tính Năng / Đặc Quyền (Mỗi dòng 1 tính năng)</label>
+              <textarea class="form-control" name="features" rows="4" placeholder="Quản lý hồ sơ nhân sự không giới hạn&#10;Xuất báo cáo chấm công & bảng lương Excel&#10;Hỗ trợ kỹ thuật ưu tiên 24/7"></textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Thứ Tự Hiển Thị</label>
+              <input type="number" class="form-control" name="order" value="1">
+            </div>
+
+            <div class="col-md-6 d-flex align-items-center mt-4">
+              <div class="form-check form-switch fs-6">
+                <input class="form-check-input" type="checkbox" name="isActive" id="addIsActive" checked>
+                <label class="form-check-label fw-semibold small" for="addIsActive">Mở bán gói ngay lập tức</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+            <i class="bi bi-check-circle me-1"></i> Tạo Gói Mới
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: CHỈNH SỬA GÓI BẢN QUYỀN (ADMIN) -->
+<!-- ========================================== -->
+<div class="modal fade" id="editPackageModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white rounded-top-4 py-3">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-pencil-square me-2 text-warning"></i>Chỉnh Sửa Gói Dịch Vụ Bản Quyền
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form id="editPackageForm" method="POST">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Mã Định Danh Gói</label>
+              <input type="text" class="form-control font-monospace bg-light" id="editPackageKey" readonly>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Tên Gói Bản Quyền <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="editPackageName" name="name" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Giá Tiền (VNĐ) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control fw-bold text-primary" id="editPackageAmount" name="amount" min="0" step="1000" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Thời Hạn (Số Ngày) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="editPackageDuration" name="durationDays" min="1" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Hạn Mức Nhân Viên</label>
+              <input type="number" class="form-control" id="editPackageLimit" name="employeeLimit" min="1">
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">Hạn Mức File Chat (GB)</label>
+              <select class="form-select fw-semibold text-primary" id="editPackageMaxFileSizeGB" name="maxFileSizeGB">
+                <option value="1">1 GB (Bé nhất - Starter)</option>
+                <option value="5">5 GB (Trung bình - Growth)</option>
+                <option value="10">10 GB (Lớn nhất - Enterprise)</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Huy Hiệu (Badge)</label>
+              <input type="text" class="form-control" id="editPackageBadge" name="badge">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Màu Huy Hiệu</label>
+              <select class="form-select" id="editPackageBadgeClass" name="badgeClass">
+                <option value="bg-primary text-white">Xanh Dương (Primary)</option>
+                <option value="bg-danger text-white">Đỏ Nổi Bật (Danger - Hot)</option>
+                <option value="bg-success text-white">Xanh Lá (Success - Tiết Kiệm)</option>
+                <option value="bg-warning text-dark">Vàng Hoàng Gia (Warning - VIP)</option>
+                <option value="bg-dark text-white">Đen Cao Cấp (Dark Enterprise)</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Mô Tả Gói</label>
+              <input type="text" class="form-control" id="editPackageDesc" name="description">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Danh Sách Tính Năng (Mỗi dòng 1 tính năng)</label>
+              <textarea class="form-control" id="editPackageFeatures" name="features" rows="4"></textarea>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Thứ Tự Sắp Xếp</label>
+              <input type="number" class="form-control" id="editPackageOrder" name="order">
+            </div>
+
+            <div class="col-md-6 d-flex align-items-center mt-4">
+              <div class="form-check form-switch fs-6">
+                <input class="form-check-input" type="checkbox" name="isActive" id="editPackageIsActive">
+                <label class="form-check-label fw-semibold small" for="editPackageIsActive">Đang mở bán (Hiển thị cho khách hàng)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-warning rounded-pill px-4 fw-semibold shadow-sm text-dark">
+            <i class="bi bi-save me-1"></i> Lưu Cập Nhật
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openEditPackageModal(el) {
+    const pkg = JSON.parse(el.getAttribute('data-pkg'));
+    const form = document.getElementById('editPackageForm');
+    form.action = '/payment/packages/edit/' + (pkg._id || pkg.packageKey || pkg.id);
+
+    document.getElementById('editPackageKey').value = pkg.packageKey || pkg.id;
+    document.getElementById('editPackageName').value = pkg.name;
+    document.getElementById('editPackageAmount').value = pkg.amount;
+    document.getElementById('editPackageDuration').value = pkg.durationDays;
+    document.getElementById('editPackageLimit').value = pkg.employeeLimit || 50;
+    document.getElementById('editPackageMaxFileSizeGB').value = pkg.maxFileSizeGB || (pkg.durationDays >= 365 ? 10 : (pkg.durationDays >= 180 ? 5 : 1));
+    document.getElementById('editPackageBadge').value = pkg.badge || '';
+    document.getElementById('editPackageBadgeClass').value = pkg.badgeClass || 'bg-primary text-white';
+    document.getElementById('editPackageDesc').value = pkg.description || '';
+    document.getElementById('editPackageFeatures').value = (pkg.features || []).join('\n');
+    document.getElementById('editPackageOrder').value = pkg.order || 0;
+    document.getElementById('editPackageIsActive').checked = pkg.isActive !== false;
+
+    const modal = new bootstrap.Modal(document.getElementById('editPackageModal'));
+    modal.show();
+  }
+</script>

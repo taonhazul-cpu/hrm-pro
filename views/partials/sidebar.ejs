@@ -1,0 +1,322 @@
+<aside class="hrm-sidebar" id="hrmSidebar">
+  <div class="brand">
+    <div class="bg-primary rounded-3 p-2 text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+      <i class="bi bi-building-gear fs-5"></i>
+    </div>
+    <div>
+      <div class="lh-1 text-white fw-bold">HRM <span class="text-info">PRO</span></div>
+      <small class="text-muted" style="font-size: 0.7rem;">Hệ Thống Quản Lý Nhân Sự</small>
+    </div>
+  </div>
+
+  <div class="px-2 py-3" style="overflow-x: hidden;">
+    <% if (locals.currentUser?.role === 'employee') { %>
+      <!-- ==========================================
+           1. PHÂN HỆ DÀNH CHO NHÂN VIÊN (ĐỒNG BỘ CHÍNH XÁC):
+           - Hồ sơ cá nhân
+           - Điểm danh
+           - Đơn xin nghỉ phép
+           - Phiếu lương
+           - Đồng nghiệp cùng phòng
+           - Chat với HR
+           - Chat với đồng nghiệp cùng phòng
+      =========================================== -->
+      <small class="text-uppercase text-muted fw-bold px-3 mb-2 d-block" style="font-size: 0.68rem; letter-spacing: 0.8px;">Không Gian Nhân Viên</small>
+      <nav class="nav flex-column">
+        <!-- 1. Hồ sơ cá nhân -->
+        <a class="nav-link <%= currentPath === '/profile' ? 'active' : '' %>" href="/profile">
+          <i class="bi bi-person-circle text-primary"></i> Hồ Sơ Cá Nhân
+        </a>
+        <!-- 2. Điểm danh -->
+        <a class="nav-link" href="/portal#tab-attendance" onclick="if(window.location.pathname === '/portal'){ window.switchPortalTab('#tab-attendance'); }">
+          <i class="bi bi-clock-history text-success"></i> Điểm Danh
+        </a>
+        <!-- 3. Đơn xin nghỉ phép -->
+        <a class="nav-link" href="/portal#tab-leave" onclick="if(window.location.pathname === '/portal'){ window.switchPortalTab('#tab-leave'); }">
+          <i class="bi bi-calendar2-check text-warning"></i> Đơn Xin Nghỉ Phép
+        </a>
+        <!-- 4. Phiếu lương -->
+        <a class="nav-link" href="/portal#tab-payroll" onclick="if(window.location.pathname === '/portal'){ window.switchPortalTab('#tab-payroll'); }">
+          <i class="bi bi-receipt text-info"></i> Phiếu Lương
+        </a>
+        <!-- 5. Đồng nghiệp cùng phòng -->
+        <a class="nav-link" href="/portal#tab-team" onclick="if(window.location.pathname === '/portal'){ window.switchPortalTab('#tab-team'); }">
+          <i class="bi bi-people text-purple"></i> Đồng Nghiệp Cùng Phòng
+        </a>
+        <!-- 6. Chat với HR -->
+        <a class="nav-link <%= currentPath === '/chat' && (query && query.tab === 'hr') ? 'active' : '' %>" href="/chat?tab=hr">
+          <i class="bi bi-chat-dots-fill text-primary"></i> Chat Với HR
+        </a>
+        <!-- 7. Chat Với Nhân Viên Trong Công Ty (Thẻ xanh nổi bật theo đúng hình ảnh chụp giao diện) -->
+        <a href="/chat?tab=employees" class="btn text-white fw-bold my-2 d-flex align-items-center shadow text-decoration-none <%= (currentPath === '/chat' && (!query || query.tab !== 'hr')) ? 'active' : '' %>" style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); border-radius: 12px; padding: 12px 14px; border: none;">
+          <i class="bi bi-chat-heart-fill fs-4 me-3" style="color: #22c55e;"></i>
+          <div class="lh-sm text-start">
+            <div style="font-size: 0.92rem; font-weight: 700;">Chat Với Nhân Viên</div>
+            <div style="font-size: 0.88rem; font-weight: 700;">Trong Công Ty</div>
+          </div>
+        </a>
+      </nav>
+
+      <div class="mt-4 px-3">
+        <a class="nav-link text-danger p-0" href="/logout">
+          <i class="bi bi-box-arrow-left me-1"></i> Đăng Xuất
+        </a>
+      </div>
+
+    <% } else if (locals.currentUser?.role === 'admin') { %>
+      <!-- ==========================================
+           3. PHÂN HỆ DÀNH CHO ADMIN QUẢN TRỊ WEB (ĐỒNG BỘ CHÍNH XÁC):
+           - Dashboard thống kê tất cả
+           - Thông tin cá nhân của admin
+           - Quản lý các cty đã đăng ký (trong phần quản lý cty sổ menu gồm:
+               + Quản lý phòng ban
+               + Quản lý nhân viên - bao gồm luôn tài khoản quản lý nhân sự của cty đó
+               + Lịch sử các gói mà quản lý nhân sự cty đó đã đăng ký
+               + Chat với quản lý cty đó)
+           - Thống kê thu nhập của web
+           - Phần chỉnh sửa các gói quản lý và tính năng gói
+           - Toàn quyền vận hành hệ thống
+      =========================================== -->
+      <small class="text-uppercase text-muted fw-bold px-2 mb-2 d-block" style="font-size: 0.68rem; letter-spacing: 0.8px;">Quản Trị Hệ Thống SaaS</small>
+      <nav class="nav flex-column">
+        <!-- 1. Dashboard thống kê tất cả -->
+        <a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+          <i class="bi bi-grid-fill text-primary"></i> <span>Dashboard Thống Kê Tất Cả</span>
+        </a>
+
+        <!-- 2. Thông tin cá nhân của admin -->
+        <a class="nav-link <%= currentPath === '/profile' ? 'active' : '' %>" href="/profile">
+          <i class="bi bi-person-circle text-info"></i> <span>Thông Tin Cá Nhân Admin</span>
+        </a>
+
+        <!-- 3. Quản lý các công ty đã đăng ký (Menu sổ gọn gàng, không hiển thị tràn lan) -->
+        <% 
+          const hasCompanyQuery = (typeof query !== 'undefined' && query && (query.company || query.companyCode || query.companyId));
+          const isCompManageActive = (currentPath === '/companies') || hasCompanyQuery;
+        %>
+        <div class="nav-item">
+          <!-- Nút menu sổ chính -->
+          <a class="nav-link d-flex align-items-center justify-content-between <%= isCompManageActive ? 'active' : '' %>" 
+             data-bs-toggle="collapse" 
+             href="#collapseCompanyManage" 
+             role="button" 
+             aria-expanded="<%= isCompManageActive ? 'true' : 'false' %>">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-buildings-fill text-info"></i>
+              <span>Quản Lý Cty Đã ĐK</span>
+            </span>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+              <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.75rem;">
+                <%= (locals.registeredCompanies || []).length %>
+              </span>
+              <i class="bi bi-chevron-down nav-chevron small" style="font-size: 0.8rem;"></i>
+            </div>
+          </a>
+
+          <!-- Nội dung menu sổ thả xuống (Mặc định đóng nếu chưa chọn cty) -->
+          <div class="collapse <%= isCompManageActive ? 'show' : '' %>" id="collapseCompanyManage">
+            <div class="sidebar-company-card my-1 p-2">
+              <!-- 3.1: Link xem bảng tổng hợp tất cả doanh nghiệp -->
+              <a class="sidebar-company-sublink mb-2 <%= currentPath === '/companies' && !hasCompanyQuery ? 'active' : '' %>" href="/companies">
+                <i class="bi bi-grid-3x3-gap-fill text-info flex-shrink-0"></i>
+                <span>Xem Bảng Tất Cả Doanh Nghiệp</span>
+              </a>
+
+              <!-- 3.2: Bộ chọn nhanh công ty dạng Dropdown Select -->
+              <div class="mb-2 px-1">
+                <label class="form-label d-flex align-items-center justify-content-between mb-1" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: #94a3b8 !important;">
+                  <span><i class="bi bi-building-check text-info me-1"></i>Chọn Cty Quản Lý HR:</span>
+                </label>
+                <select class="form-select sidebar-company-select bg-dark text-white border-secondary" onchange="if(this.value){ window.location.href='/dashboard?company=' + this.value; }">
+                  <option value="">-- Bấm chọn công ty --</option>
+                  <% (locals.registeredCompanies || []).forEach((c) => { 
+                      const isSel = (typeof query !== 'undefined' && query && (query.company === c.companyCode || query.companyCode === c.companyCode || query.companyId === String(c._id)));
+                  %>
+                    <option value="<%= c.companyCode %>" <%= isSel ? 'selected' : '' %>>
+                      <%= c.companyName %> (<%= c.companyCode %>)
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <!-- 3.3: Danh sách công ty dạng Accordion (Chỉ mở 1 cty tại 1 thời điểm) -->
+              <% if (locals.registeredCompanies && locals.registeredCompanies.length > 0) { %>
+                <div class="accordion accordion-flush" id="companiesAccordion" style="max-height: 380px; overflow-y: auto; overflow-x: hidden;">
+                  <% locals.registeredCompanies.forEach((c) => { 
+                      const isCurrentSelected = (typeof query !== 'undefined' && query && (query.company === c.companyCode || query.companyCode === c.companyCode || query.companyId === String(c._id)));
+                      const initialLetter = (c.companyName || 'C').trim().charAt(0).toUpperCase();
+                  %>
+                    <div class="sidebar-company-item mb-1">
+                      <!-- Nút bấm chọn công ty để mở menu HR -->
+                      <div class="sidebar-company-btn <%= isCurrentSelected ? 'active' : '' %>" 
+                           data-bs-toggle="collapse" 
+                           href="#collapseCompMenu_<%= c._id %>" 
+                           role="button" 
+                           aria-expanded="<%= isCurrentSelected ? 'true' : 'false' %>">
+                        <div class="sidebar-company-avatar">
+                          <%= initialLetter %>
+                        </div>
+                        <div class="sidebar-company-info">
+                          <span class="sidebar-company-name" title="<%= c.companyName %>"><%= c.companyName %></span>
+                          <span class="sidebar-company-code"><%= c.companyCode %></span>
+                        </div>
+                        <i class="bi bi-chevron-down sidebar-company-chevron"></i>
+                      </div>
+
+                      <!-- Menu HR của công ty này (được collapse, đóng các cty khác nhờ data-bs-parent) -->
+                      <div class="collapse <%= isCurrentSelected ? 'show' : '' %>" id="collapseCompMenu_<%= c._id %>" data-bs-parent="#companiesAccordion">
+                        <div class="sidebar-company-submenu">
+                          <!-- 1. Dashboard Thống kê công ty -->
+                          <a class="sidebar-company-sublink <%= currentPath === '/dashboard' && isCurrentSelected ? 'active' : '' %>" href="/dashboard?company=<%= c.companyCode %>" title="Dashboard <%= c.companyName %>">
+                            <i class="bi bi-speedometer2 text-primary"></i> <span>Dashboard Cty</span>
+                          </a>
+                          <!-- 2. Quản lý nhân viên (bao gồm HR đại diện) -->
+                          <a class="sidebar-company-sublink <%= currentPath.startsWith('/employees') && isCurrentSelected ? 'active' : '' %>" href="/employees?company=<%= c.companyCode %>" title="Nhân viên & HR <%= c.companyName %>">
+                            <i class="bi bi-people-fill text-primary"></i> <span>Quản Lý Nhân Viên (Gồm HR)</span>
+                          </a>
+                          <!-- 3. Quản lý phòng ban -->
+                          <a class="sidebar-company-sublink <%= currentPath.startsWith('/departments') && isCurrentSelected ? 'active' : '' %>" href="/departments?company=<%= c.companyCode %>" title="Phòng ban <%= c.companyName %>">
+                            <i class="bi bi-diagram-3-fill text-info"></i> <span>Quản Lý Phòng Ban</span>
+                          </a>
+                          <!-- 4. Lịch sử gói bản quyền của cty này -->
+                          <a class="sidebar-company-sublink <%= currentPath.startsWith('/payment/history') && isCurrentSelected ? 'active' : '' %>" href="/payment/history?company=<%= c.companyCode %>" title="Lịch sử gói <%= c.companyName %>">
+                            <i class="bi bi-receipt text-warning"></i> <span>Lịch Sử Gói Của Cty Này</span>
+                          </a>
+                          <!-- 5. Chat trực tiếp với Quản lý cty này -->
+                          <a class="sidebar-company-sublink <%= currentPath.startsWith('/chat') && isCurrentSelected ? 'active' : '' %>" href="/chat?target=<%= c.companyCode %>" title="Chat với <%= c.managerName || c.companyName %>">
+                            <i class="bi bi-chat-dots-fill text-success"></i> <span>Chat Với Quản Lý Cty Này</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <div class="p-2 text-center text-muted small">
+                  <i class="bi bi-info-circle me-1"></i>Chưa có doanh nghiệp nào đăng ký.
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Thống kê thu nhập của web (Doanh thu VIP/Gói) -->
+        <a class="nav-link <%= currentPath === '/payment/revenue' ? 'active' : '' %>" href="/payment/revenue">
+          <i class="bi bi-cash-coin text-success"></i> <span>Thống Kê Thu Nhập Web</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle ms-auto flex-shrink-0 px-2 py-1" style="font-size: 0.72rem;">Revenue</span>
+        </a>
+
+        <!-- 5. Chỉnh sửa các gói quản lý và tính năng gói -->
+        <a class="nav-link <%= currentPath === '/payment/packages' ? 'active' : '' %>" href="/payment/packages">
+          <i class="bi bi-gem text-warning"></i> <span>Chỉnh Sửa Gói & Tính Năng</span>
+          <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-auto flex-shrink-0 px-2 py-1" style="font-size: 0.72rem;">CRUD Gói</span>
+        </a>
+
+        <small class="text-uppercase text-muted fw-bold px-2 mt-3 mb-2 d-block" style="font-size: 0.68rem; letter-spacing: 0.8px;">Vận Hành Toàn Sàn</small>
+        <a class="nav-link <%= currentPath.startsWith('/employees') ? 'active' : '' %>" href="/employees">
+          <i class="bi bi-people-fill text-primary"></i> <span>Quản Lý Nhân Viên</span>
+        </a>
+        <a class="nav-link <%= currentPath.startsWith('/departments') ? 'active' : '' %>" href="/departments">
+          <i class="bi bi-diagram-3-fill text-info"></i> <span>Quản Lý Phòng Ban</span>
+        </a>
+        <a class="nav-link <%= currentPath.startsWith('/attendance') ? 'active' : '' %>" href="/attendance">
+          <i class="bi bi-clock-history text-success"></i> <span>Quản Lý Điểm Danh</span>
+        </a>
+        <a class="nav-link <%= currentPath.startsWith('/leaves') ? 'active' : '' %>" href="/leaves">
+          <i class="bi bi-calendar2-check-fill text-warning"></i> <span>Quản Lý Nghỉ Phép</span>
+        </a>
+        <a class="nav-link <%= currentPath.startsWith('/payroll') ? 'active' : '' %>" href="/payroll">
+          <i class="bi bi-cash-stack text-success"></i> <span>Quản Lý Bảng Lương</span>
+        </a>
+        <a class="nav-link <%= currentPath.startsWith('/chat') ? 'active' : '' %>" href="/chat">
+          <i class="bi bi-chat-dots-fill text-primary"></i> <span>Tin Nhắn Quản Lý Cty</span>
+        </a>
+        <a class="nav-link <%= currentPath === '/payment/history' ? 'active' : '' %>" href="/payment/history">
+          <i class="bi bi-receipt-cutoff text-info"></i> <span>Lịch Sử Giao Dịch Toàn Sàn</span>
+        </a>
+      </nav>
+
+      <div class="mt-4 px-3">
+        <a class="nav-link text-danger p-0" href="/logout">
+          <i class="bi bi-box-arrow-left me-1"></i> Đăng Xuất
+        </a>
+      </div>
+
+    <% } else { %>
+      <!-- ==========================================
+           2. PHÂN HỆ DÀNH CHO QUẢN LÝ NHÂN SỰ (HR / MANAGER MẶC ĐỊNH):
+           - Hồ sơ cá nhân
+           - Nhân viên điểm danh
+           - Dashboard thống kê quản lý nhân sự của công ty
+           - Quản lý nhân viên
+           - Quản lý phòng ban
+           - Quản lý điểm danh
+           - Quản lý nghỉ phép
+           - Quản lý bảng lương
+           - Chat với các nhân viên
+           - Chat với admin web
+           - Quản lý và chỉnh sửa gói (Mua gói)
+           - Lịch sử thanh toán mua gói
+      =========================================== -->
+      <small class="text-uppercase text-muted fw-bold px-3 mb-2 d-block" style="font-size: 0.68rem; letter-spacing: 0.8px;">Quản Lý Nhân Sự Doanh Nghiệp (HR)</small>
+      <nav class="nav flex-column">
+        <!-- 1. Hồ sơ cá nhân -->
+        <a class="nav-link <%= currentPath === '/profile' ? 'active' : '' %>" href="/profile">
+          <i class="bi bi-person-circle text-primary"></i> Hồ Sơ Cá Nhân
+        </a>
+        <!-- 2. Nhân viên điểm danh (Cổng điểm danh cá nhân) -->
+        <a class="nav-link <%= currentPath === '/portal' ? 'active' : '' %>" href="/portal">
+          <i class="bi bi-fingerprint text-success"></i> Nhân Viên Điểm Danh
+        </a>
+        <!-- 3. Dashboard thống kê quản lý nhân sự của công ty -->
+        <a class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+          <i class="bi bi-speedometer2 text-primary"></i> Dashboard Thống Kê Công Ty
+        </a>
+        <!-- 4. Phần quản lý nhân viên -->
+        <a class="nav-link <%= currentPath.startsWith('/employees') ? 'active' : '' %>" href="/employees">
+          <i class="bi bi-people-fill text-primary"></i> Quản Lý Nhân Viên
+        </a>
+        <!-- 5. Phần quản lý phòng ban -->
+        <a class="nav-link <%= currentPath.startsWith('/departments') ? 'active' : '' %>" href="/departments">
+          <i class="bi bi-diagram-3-fill text-info"></i> Quản Lý Phòng Ban
+        </a>
+        <!-- 6. Phần quản lý điểm danh -->
+        <a class="nav-link <%= currentPath.startsWith('/attendance') ? 'active' : '' %>" href="/attendance">
+          <i class="bi bi-clock-history text-success"></i> Quản Lý Điểm Danh
+        </a>
+        <!-- 7. Quản lý nghỉ phép -->
+        <a class="nav-link <%= currentPath.startsWith('/leaves') ? 'active' : '' %>" href="/leaves">
+          <i class="bi bi-calendar2-check-fill text-warning"></i> Quản Lý Nghỉ Phép
+        </a>
+        <!-- 8. Quản lý bảng lương -->
+        <a class="nav-link <%= currentPath.startsWith('/payroll') ? 'active' : '' %>" href="/payroll">
+          <i class="bi bi-cash-stack text-success"></i> Quản Lý Bảng Lương
+        </a>
+        <!-- 9. Chat với các nhân viên -->
+        <a class="nav-link <%= currentPath.startsWith('/chat') && (!query || query.tab !== 'admin') ? 'active' : '' %>" href="/chat?tab=employees">
+          <i class="bi bi-chat-text-fill text-info"></i> Chat Với Các Nhân Viên
+        </a>
+        <!-- 10. Chat với admin web -->
+        <a class="nav-link <%= currentPath.startsWith('/chat') && (query && query.tab === 'admin') ? 'active' : '' %>" href="/chat?tab=admin">
+          <i class="bi bi-headset text-warning"></i> Chat Với Admin Web
+        </a>
+        <!-- 11. Phần quản lý và chỉnh sửa gói / Mua gói -->
+        <a class="nav-link <%= currentPath === '/payment/packages' ? 'active' : '' %>" href="/payment/packages">
+          <i class="bi bi-gem text-warning"></i> Quản Lý & Chỉnh Sửa Gói
+        </a>
+        <!-- 12. Lịch sử thanh toán mua gói -->
+        <a class="nav-link <%= currentPath === '/payment/history' ? 'active' : '' %>" href="/payment/history">
+          <i class="bi bi-receipt-cutoff text-info"></i> Lịch Sử Thanh Toán Mua Gói
+        </a>
+      </nav>
+
+      <div class="mt-4 px-3">
+        <a class="nav-link text-danger p-0" href="/logout">
+          <i class="bi bi-box-arrow-left me-1"></i> Đăng Xuất
+        </a>
+      </div>
+    <% } %>
+  </div>
+</aside>
+  </div>
+</aside>

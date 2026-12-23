@@ -1,0 +1,210 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Danh Sách Nhân Viên</h3>
+    <p class="text-muted small mb-0">Quản lý toàn bộ hồ sơ nhân sự thuộc các phòng ban (Tổng số: <strong><%= total %></strong> nhân viên)</p>
+  </div>
+  <a href="/employees/add" class="btn btn-primary shadow-sm">
+    <i class="bi bi-person-plus-fill me-1"></i> Thêm Nhân Viên Mới
+  </a>
+</div>
+
+<!-- Khung Tìm kiếm & Bộ lọc -->
+<div class="card shadow-sm border-0 p-3 mb-4">
+  <form action="/employees" method="GET" class="row g-2 align-items-center">
+    <div class="col-md-3">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" class="form-control bg-light border-start-0" name="search" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="Tìm theo tên, mã NV, email, SĐT...">
+      </div>
+    </div>
+    <% if (locals.currentUser?.role === 'admin' && typeof companies !== 'undefined' && companies.length > 0) { %>
+      <div class="col-md-3">
+        <select class="form-select bg-light" name="company">
+          <option value="">-- Tất cả Doanh nghiệp --</option>
+          <% companies.forEach(c => { %>
+            <option value="<%= c.companyCode %>" <%= (typeof companyFilter !== 'undefined' && companyFilter === c.companyCode) ? 'selected' : '' %>>
+              <%= c.companyCode %> - <%= c.companyName %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+    <% } %>
+    <div class="col-md-2">
+      <select class="form-select bg-light" name="department">
+        <option value="">-- Phòng ban --</option>
+        <% if (departments && departments.length > 0) { %>
+          <% departments.forEach(d => { %>
+            <option value="<%= d.deptName %>" <%= (typeof deptFilter !== 'undefined' && deptFilter === d.deptName) ? 'selected' : '' %>><%= d.deptName %></option>
+          <% }) %>
+        <% } %>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select bg-light" name="status">
+        <option value="">-- Trạng thái --</option>
+        <option value="active" <%= (typeof statusFilter !== 'undefined' && statusFilter === 'active') ? 'selected' : '' %>>Chính thức</option>
+        <option value="probation" <%= (typeof statusFilter !== 'undefined' && statusFilter === 'probation') ? 'selected' : '' %>>Thử việc</option>
+        <option value="on_leave" <%= (typeof statusFilter !== 'undefined' && statusFilter === 'on_leave') ? 'selected' : '' %>>Nghỉ phép</option>
+        <option value="resigned" <%= (typeof statusFilter !== 'undefined' && statusFilter === 'resigned') ? 'selected' : '' %>>Đã thôi việc</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i> Lọc</button>
+      <a href="/employees" class="btn btn-outline-secondary" title="Đặt lại"><i class="bi bi-arrow-counterclockwise"></i></a>
+    </div>
+  </form>
+</div>
+
+<!-- Thanh thông báo trạng thái lọc theo Công ty dành cho Admin -->
+<% if (typeof companyFilter !== 'undefined' && companyFilter) { %>
+  <div class="alert alert-primary bg-primary-subtle border-0 rounded-4 p-3 mb-3 d-flex align-items-center justify-content-between shadow-xs">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-building-check fs-4 text-primary me-2"></i>
+      <div>
+        <strong class="text-dark">Đang xem nhân sự trực thuộc doanh nghiệp:</strong>
+        <span class="badge bg-primary fs-6 font-monospace ms-1"><%= companyFilter %></span>
+        <small class="text-muted d-block mt-1">Bao gồm toàn bộ nhân viên và tài khoản Quản lý nhân sự (HR) của công ty này.</small>
+      </div>
+    </div>
+    <a href="/employees" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-xs">
+      <i class="bi bi-x-circle me-1"></i> Xem Toàn Bộ Doanh Nghiệp
+    </a>
+  </div>
+<% } %>
+
+<!-- Bảng Danh Sách Nhân Viên -->
+<div class="card hrm-table border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Mã NV</th>
+          <% if (locals.currentUser?.role === 'admin') { %>
+            <th>Doanh Nghiệp</th>
+          <% } %>
+          <th>Nhân Viên</th>
+          <th>Liên Hệ</th>
+          <th>Phòng Ban</th>
+          <th>Chức Vụ</th>
+          <th>Lương Cơ Bản</th>
+          <th>Trạng Thái</th>
+          <th class="text-end">Hành Động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (employees && employees.length > 0) { %>
+          <% employees.forEach(emp => { %>
+            <tr>
+              <td><span class="badge bg-light text-dark border font-monospace fw-bold"><%= emp.employeeCode %></span></td>
+              <% if (locals.currentUser?.role === 'admin') { %>
+                <td>
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fw-bold px-2 py-1">
+                    <i class="bi bi-building me-1"></i><%= emp.companyCode || 'CHUNG' %>
+                  </span>
+                </td>
+              <% } %>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <% if (emp.avatar) { %>
+                    <img src="<%= emp.avatar %>" alt="avatar" class="avatar-sm">
+                  <% } else { %>
+                    <div class="avatar-placeholder avatar-sm"><%= emp.firstName.charAt(0) %></div>
+                  <% } %>
+                  <div>
+                    <div class="fw-bold d-flex flex-wrap align-items-center gap-1">
+                      <%= emp.lastName %> <%= emp.firstName %>
+                      <% if ((emp.position && emp.position.includes('HR')) || (emp.employeeCode && emp.employeeCode.includes('HR'))) { %>
+                        <span class="badge bg-primary text-white py-0 px-2 rounded-pill shadow-xs" style="font-size: 0.65rem;" title="Tài khoản Quản lý nhân sự của doanh nghiệp">
+                          <i class="bi bi-star-fill me-1 text-warning"></i>Quản Lý HR
+                        </span>
+                      <% } %>
+                    </div>
+                    <small class="text-muted"><%= emp.gender %> - <%= emp.contractType %></small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="small"><i class="bi bi-envelope me-1 text-muted"></i><%= emp.email %></div>
+                <div class="small"><i class="bi bi-telephone me-1 text-muted"></i><%= emp.tel %></div>
+              </td>
+              <td><span class="badge bg-primary bg-opacity-10 text-primary"><%= emp.department %></span></td>
+              <td><%= emp.position %></td>
+              <td class="fw-bold text-success"><%= (emp.baseSalary || 0).toLocaleString('vi-VN') %> đ</td>
+              <td>
+                <% if (emp.status === 'active') { %>
+                  <span class="badge-status badge-active">Chính Thức</span>
+                <% } else if (emp.status === 'probation') { %>
+                  <span class="badge-status badge-probation">Thử Việc</span>
+                <% } else if (emp.status === 'on_leave') { %>
+                  <span class="badge-status badge-on_leave">Nghỉ Phép</span>
+                <% } else { %>
+                  <span class="badge-status badge-resigned">Đã Thôi Việc</span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <a href="/employees/view/<%= emp._id %>" class="btn btn-sm btn-outline-secondary" title="Xem hồ sơ">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="/employees/edit/<%= emp._id %>" class="btn btn-sm btn-outline-primary ms-1" title="Chỉnh sửa">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger ms-1" data-bs-toggle="modal" data-bs-target="#deleteEmpModal<%= emp._id %>" title="Xóa">
+                  <i class="bi bi-trash"></i>
+                </button>
+
+                <!-- Modal Xác Nhận Xóa -->
+                <div class="modal fade" id="deleteEmpModal<%= emp._id %>" tabindex="-1">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow">
+                      <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold text-danger">Xác Nhận Xóa Hồ Sơ</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body text-start py-3">
+                        Bạn có chắc chắn muốn xóa nhân viên <strong><%= emp.lastName %> <%= emp.firstName %></strong> (Mã: <code><%= emp.employeeCode %></code>) khỏi hệ thống quản lý?
+                      </div>
+                      <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <form action="/employees/delete/<%= emp._id %>" method="POST">
+                          <button type="submit" class="btn btn-danger">Đồng Ý Xóa</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+              Không tìm thấy nhân viên nào phù hợp với bộ lọc tìm kiếm.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phân Trang -->
+  <% if (pages > 1) { %>
+    <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+      <small class="text-muted">Trang <strong><%= current %></strong> / <strong><%= pages %></strong></small>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item <%= current == 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="/employees?page=<%= current - 1 %>&search=<%= search %>&department=<%= deptFilter %>&status=<%= statusFilter %>">Trước</a>
+        </li>
+        <% for (let i = 1; i <= pages; i++) { %>
+          <li class="page-item <%= current == i ? 'active' : '' %>">
+            <a class="page-link" href="/employees?page=<%= i %>&search=<%= search %>&department=<%= deptFilter %>&status=<%= statusFilter %>"><%= i %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= current == pages ? 'disabled' : '' %>">
+          <a class="page-link" href="/employees?page=<%= current + 1 %>&search=<%= search %>&department=<%= deptFilter %>&status=<%= statusFilter %>">Sau</a>
+        </li>
+      </ul>
+    </div>
+  <% } %>
+</div>

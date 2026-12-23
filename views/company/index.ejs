@@ -1,0 +1,852 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1">
+      <i class="bi bi-buildings-fill text-primary me-2"></i>Quản Lý Doanh Nghiệp & Tổ Chức Đăng Ký
+    </h3>
+    <p class="text-muted small mb-0">
+      Mô hình Đa Người Thuê (Multi-Tenant SaaS) - Phân tách độc lập dữ liệu nhân sự giữa các công ty
+    </p>
+  </div>
+  <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#addCompanyModal">
+    <i class="bi bi-plus-circle me-1"></i> Đăng Ký Doanh Nghiệp Mới
+  </button>
+</div>
+
+<!-- 4 THẺ THỐNG KÊ DOANH NGHIỆP SAAS -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 h-100" style="border-left: 4px solid #4361ee !important;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <span class="text-muted small fw-semibold">TỔNG DOANH NGHIỆP</span>
+          <h2 class="fw-bold mb-0 text-primary mt-1"><%= stats.totalCompanies %></h2>
+        </div>
+        <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+          <i class="bi bi-buildings fs-4"></i>
+        </div>
+      </div>
+      <small class="text-muted mt-2 d-block">Tổ chức đã tạo trên hệ thống</small>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 h-100" style="border-left: 4px solid #2ec4b6 !important;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <span class="text-muted small fw-semibold">ĐANG HOẠT ĐỘNG</span>
+          <h2 class="fw-bold mb-0 text-success mt-1"><%= stats.activeCompanies %></h2>
+        </div>
+        <div class="bg-success bg-opacity-10 text-success rounded-3 p-3">
+          <i class="bi bi-check-circle-fill fs-4"></i>
+        </div>
+      </div>
+      <small class="text-muted mt-2 d-block">Doanh nghiệp trạng thái Active</small>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 h-100" style="border-left: 4px solid #ff9f1c !important;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <span class="text-muted small fw-semibold">GÓI ENTERPRISE</span>
+          <h2 class="fw-bold mb-0 text-warning mt-1"><%= stats.enterpriseCount %></h2>
+        </div>
+        <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3">
+          <i class="bi bi-gem fs-4"></i>
+        </div>
+      </div>
+      <small class="text-muted mt-2 d-block">Khách hàng bản quyền cao cấp</small>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 h-100" style="border-left: 4px solid #7209b7 !important;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <span class="text-muted small fw-semibold">TỔNG NHÂN SỰ SAAS</span>
+          <h2 class="fw-bold mb-0 text-purple mt-1"><%= stats.totalEmployeesAll %></h2>
+        </div>
+        <div class="bg-purple bg-opacity-10 text-purple rounded-3 p-3">
+          <i class="bi bi-people-fill fs-4"></i>
+        </div>
+      </div>
+      <small class="text-muted mt-2 d-block">Nhân sự thuộc tất cả công ty</small>
+    </div>
+  </div>
+</div>
+
+<!-- BỘ LỌC TÌM KIẾM DOANH NGHIỆP -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+  <form action="/companies" method="GET" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" class="form-control" name="search" value="<%= search || '' %>" placeholder="Tìm theo Mã Cty, Tên công ty, Email, SĐT, Mã số thuế...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="plan">
+        <option value="">-- Tất cả gói bản quyền --</option>
+        <option value="trial" <%= planFilter === 'trial' ? 'selected' : '' %>>Gói Dùng Thử (Trial)</option>
+        <option value="starter" <%= planFilter === 'starter' ? 'selected' : '' %>>Gói Khởi Nghiệp (Starter)</option>
+        <option value="professional" <%= planFilter === 'professional' ? 'selected' : '' %>>Gói Chuyên Nghiệp (Professional)</option>
+        <option value="enterprise" <%= planFilter === 'enterprise' ? 'selected' : '' %>>Gói Doanh Nghiệp (Enterprise)</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="status">
+        <option value="">-- Tất cả trạng thái --</option>
+        <option value="active" <%= statusFilter === 'active' ? 'selected' : '' %>>Đang hoạt động</option>
+        <option value="suspended" <%= statusFilter === 'suspended' ? 'selected' : '' %>>Đang tạm khóa</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100 rounded-3 fw-semibold">
+        <i class="bi bi-funnel me-1"></i> Lọc
+      </button>
+      <a href="/companies" class="btn btn-outline-secondary rounded-3" title="Đặt lại">
+        <i class="bi bi-arrow-clockwise"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- BẢNG DANH SÁCH DOANH NGHIỆP -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mã Cty</th>
+          <th>Doanh Nghiệp / Tổ Chức</th>
+          <th>Quản Lý Đại Diện (Acc Đăng Ký)</th>
+          <th>Gói Bản Quyền</th>
+          <th>Quy Mô Nhân Sự</th>
+          <th>Trạng Thái</th>
+          <th class="text-end">Hành Động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (companies && companies.length > 0) { %>
+          <% companies.forEach(c => { 
+              const mgrName = c.manager?.fullName || c.manager?.username || c.managerName || 'Chưa gán quản lý';
+              const mgrEmail = c.manager?.email || c.adminEmail;
+              const mgrPhone = c.manager?.phone || c.managerPhone || c.phone || 'Chưa có SĐT';
+          %>
+            <tr>
+              <td>
+                <a href="/dashboard?company=<%= c.companyCode %>" class="badge bg-light text-primary border font-monospace fs-6 px-3 py-2 fw-bold shadow-xs text-decoration-none" title="Bấm để vào Dashboard Quản lý HR của <%= c.companyName %>">
+                  <%= c.companyCode %> <i class="bi bi-box-arrow-up-right ms-1 small" style="font-size: 0.65rem;"></i>
+                </a>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="rounded-3 bg-primary text-white d-flex align-items-center justify-content-center me-3 fw-bold shadow-xs flex-shrink-0" style="width: 44px; height: 44px; font-size: 1.1rem;">
+                    <%= c.companyName.charAt(0).toUpperCase() %>
+                  </div>
+                  <div>
+                    <a href="/dashboard?company=<%= c.companyCode %>" class="fw-bold text-dark fs-6 text-decoration-none d-inline-block text-primary-hover" title="Bấm để vào Dashboard Quản lý HR của <%= c.companyName %>">
+                      <%= c.companyName %>
+                    </a>
+                    <small class="text-muted d-block">
+                      <i class="bi bi-card-text me-1"></i>MST: <span class="font-monospace fw-semibold"><%= c.taxCode || 'Chưa có' %></span>
+                      &nbsp;|&nbsp; <i class="bi bi-telephone me-1"></i><%= c.phone || '—' %>
+                    </small>
+                    <small class="text-muted text-truncate d-inline-block" style="max-width: 250px;">
+                      <i class="bi bi-geo-alt me-1"></i><%= c.address || 'Trụ sở chưa cập nhật' %>
+                    </small>
+                  </div>
+                </div>
+              </td>
+              <!-- CỘT QUẢN LÝ ĐẠI DIỆN ĐĂNG KÝ -->
+              <td>
+                <div class="p-2 rounded-3 bg-light border border-light-subtle" style="min-width: 210px;">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="fw-bold text-dark small text-truncate" style="max-width: 140px;">
+                      <i class="bi bi-person-badge-fill text-primary me-1"></i><%= mgrName %>
+                    </span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;">
+                      <%= c.manager?.role === 'admin' ? 'Super Admin' : 'Quản Lý HR' %>
+                    </span>
+                  </div>
+                  <div class="small text-muted text-truncate" style="font-size: 0.76rem;">
+                    <i class="bi bi-envelope me-1"></i><%= mgrEmail %>
+                  </div>
+                  <div class="d-flex align-items-center justify-content-between mt-1 pt-1 border-top border-light-subtle">
+                    <small class="text-muted" style="font-size: 0.72rem;">
+                      <i class="bi bi-phone me-1"></i><%= mgrPhone %>
+                    </small>
+                    <% if (c.manager?._id) { %>
+                      <a href="/chat?with=<%= c.manager._id %>" class="btn btn-outline-primary btn-sm py-0 px-2 rounded-pill fw-medium" style="font-size: 0.7rem;" title="Mở chat riêng với Quản lý này">
+                        <i class="bi bi-chat-dots-fill me-1"></i>Chat
+                      </a>
+                    <% } %>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <% if (c.plan === 'enterprise') { %>
+                  <span class="badge bg-warning text-dark border border-warning px-3 py-1 rounded-pill"><i class="bi bi-gem me-1"></i>Enterprise</span>
+                <% } else if (c.plan === 'professional') { %>
+                  <span class="badge bg-primary px-3 py-1 rounded-pill">Professional</span>
+                <% } else if (c.plan === 'starter') { %>
+                  <span class="badge bg-info text-dark px-3 py-1 rounded-pill">Starter</span>
+                <% } else { %>
+                  <span class="badge bg-secondary px-3 py-1 rounded-pill">Trial (Dùng Thử)</span>
+                <% } %>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <strong class="text-primary"><%= c.currentEmployees || 0 %></strong> / <span class="text-muted"><%= c.employeeLimit %> NV</span>
+                </div>
+                <div class="progress mt-1" style="height: 6px; width: 110px;">
+                  <% const pct = Math.min(100, Math.round(((c.currentEmployees || 0) / (c.employeeLimit || 50)) * 100)); %>
+                  <div class="progress-bar <%= pct > 80 ? 'bg-danger' : 'bg-primary' %>" role="progressbar" style="width: <%= pct %>%;"></div>
+                </div>
+                <small class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-diagram-3 me-1"></i><%= c.currentDepartments || 0 %> phòng ban</small>
+              </td>
+              <td>
+                <% if (c.status === 'active') { %>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>Đang Hoạt Động</span>
+                <% } else { %>
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill"><i class="bi bi-slash-circle-fill me-1"></i>Tạm Khóa</span>
+                <% } %>
+              </td>
+              <td class="text-end text-nowrap">
+                <!-- NÚT BẤM CHỌN CTY MỞ MENU QUẢN LÝ GIỐNG HR -->
+                <div class="dropdown d-inline-block me-1">
+                  <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-xs dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-workspace me-1"></i> Quản Lý (Menu HR)
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-2" style="min-width: 260px;">
+                    <li class="dropdown-header text-uppercase text-primary fw-bold px-3 py-2 border-bottom mb-1" style="font-size: 0.72rem;">
+                      <i class="bi bi-buildings-fill me-1"></i> <%= c.companyName %> (<%= c.companyCode %>)
+                    </li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/dashboard?company=<%= c.companyCode %>"><i class="bi bi-speedometer2 text-primary me-2"></i> 1. Dashboard Thống Kê Cty</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/employees?company=<%= c.companyCode %>"><i class="bi bi-people-fill text-primary me-2"></i> 2. Quản Lý Nhân Viên (Gồm HR)</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/departments?company=<%= c.companyCode %>"><i class="bi bi-diagram-3-fill text-info me-2"></i> 3. Quản Lý Phòng Ban</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/attendance?company=<%= c.companyCode %>"><i class="bi bi-clock-history text-success me-2"></i> 4. Quản Lý Điểm Danh</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/leaves?company=<%= c.companyCode %>"><i class="bi bi-calendar2-check-fill text-warning me-2"></i> 5. Quản Lý Nghỉ Phép</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/payroll?company=<%= c.companyCode %>"><i class="bi bi-cash-stack text-success me-2"></i> 6. Quản Lý Bảng Lương</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/payment/history?company=<%= c.companyCode %>"><i class="bi bi-receipt-cutoff text-warning me-2"></i> 7. Lịch Sử Mua Gói Cty</a></li>
+                    <li><a class="dropdown-item rounded-2 py-2" href="/chat?with=<%= c.manager?._id || '' %>"><i class="bi bi-chat-dots-fill text-success me-2"></i> 8. Chat Với Quản Lý Cty</a></li>
+                  </ul>
+                </div>
+
+                <div class="btn-group btn-group-sm">
+                  <!-- Nút Xem Chi Tiết -->
+                  <button type="button" class="btn btn-outline-info py-1 px-2" onclick="viewCompanyDetails('<%= c._id %>')" title="Xem chi tiết doanh nghiệp & nhân sự trực thuộc">
+                    <i class="bi bi-eye-fill"></i>
+                  </button>
+
+                  <!-- Nút Khóa / Mở Khóa -->
+                  <form action="/companies/toggle-status/<%= c._id %>" method="POST" class="d-inline">
+                    <button type="submit" class="btn <%= c.status === 'active' ? 'btn-outline-warning' : 'btn-outline-success' %> py-1 px-2" title="<%= c.status === 'active' ? 'Khóa công ty' : 'Mở khóa công ty' %>">
+                      <i class="bi <%= c.status === 'active' ? 'bi-lock-fill' : 'bi-unlock-fill' %>"></i>
+                    </button>
+                  </form>
+
+                  <!-- Nút Sửa -->
+                  <button type="button" class="btn btn-outline-primary py-1 px-2" data-company='<%- JSON.stringify(c).replace(/'/g, "&#39;") %>' onclick="openEditCompanyModal(this)" title="Chỉnh sửa thông tin">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+
+                  <!-- Nút Xóa -->
+                  <form action="/companies/delete/<%= c._id %>" method="POST" class="d-inline" onsubmit="return confirm('CẢNH BÁO: Xóa doanh nghiệp sẽ xóa toàn bộ nhân sự và phòng ban liên quan. Bạn có chắc chắn muốn xóa?')">
+                    <button type="submit" class="btn btn-outline-danger py-1 px-2" title="Xóa doanh nghiệp">
+                      <i class="bi bi-trash-fill"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-buildings fs-1 d-block mb-2 text-secondary opacity-50"></i>
+              Không tìm thấy doanh nghiệp nào phù hợp với bộ lọc tìm kiếm.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: ĐĂNG KÝ DOANH NGHIỆP MỚI -->
+<div class="modal fade" id="addCompanyModal" tabindex="-1" aria-labelledby="addCompanyModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+        <h5 class="modal-title fw-bold" id="addCompanyModalLabel">
+          <i class="bi bi-buildings-fill me-2"></i>Đăng Ký Doanh Nghiệp Mới (SaaS Tenant)
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form action="/companies/add" method="POST">
+        <div class="modal-body p-4">
+          <h6 class="fw-bold text-primary mb-3">1. Thông Tin Doanh Nghiệp</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mã Định Danh Cty <span class="text-danger">*</span></label>
+              <input type="text" class="form-control font-monospace text-uppercase" name="companyCode" placeholder="VD: FPT, VNG, VNTECH" required>
+              <div class="form-text small">Mã duy nhất phân tách dữ liệu công ty.</div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Tên Doanh Nghiệp / Tổ Chức <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="companyName" placeholder="Công ty TNHH Giải Pháp Công Nghệ..." required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mã Số Thuế (MST)</label>
+              <input type="text" class="form-control font-monospace" name="taxCode" placeholder="0312345678">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Email Công Ty <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" name="email" placeholder="contact@company.com" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Số Điện Thoại Hotline</label>
+              <input type="tel" class="form-control" name="phone" placeholder="028.1234.5678">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Địa Chỉ Trụ Sở</label>
+              <input type="text" class="form-control" name="address" placeholder="Tòa nhà, số đường, Quận/Huyện, Tỉnh/TP...">
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-success mb-3">2. Gói Dịch Vụ SaaS & Hạn Mức</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Gói Bản Quyền</label>
+              <select class="form-select" name="plan">
+                <option value="trial">Gói Dùng Thử (Trial - Tối đa 15 nhân sự)</option>
+                <option value="starter">Gói Khởi Nghiệp (Starter - Tối đa 30 nhân sự)</option>
+                <option value="professional" selected>Gói Chuyên Nghiệp (Professional - Tối đa 100 nhân sự)</option>
+                <option value="enterprise">Gói Doanh Nghiệp (Enterprise - Không giới hạn)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Hạn Mức Số Lượng Nhân Viên</label>
+              <input type="number" class="form-control" name="employeeLimit" value="50" step="10">
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-dark mb-3">3. Cấp Tài Khoản Quản Trị Viên (Company Admin)</h6>
+          <div class="bg-light p-3 rounded-3 border">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Email Admin Đại Diện <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" name="adminEmail" placeholder="admin@company.com" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Mật Khẩu Khởi Tạo <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="adminPassword" value="123456" minlength="6" required>
+                <div class="form-text small">Mặc định: <code>123456</code> (Admin cty có thể đổi sau)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i> Xác Nhận Tạo Doanh Nghiệp
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHỈNH SỬA DOANH NGHIỆP -->
+<div class="modal fade" id="editCompanyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-pencil-square me-2"></i>Chỉnh Sửa Thông Tin Doanh Nghiệp
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form id="editCompanyForm" method="POST">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mã Công Ty</label>
+              <input type="text" class="form-control font-monospace bg-light" id="editCompCode" readonly>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Tên Doanh Nghiệp</label>
+              <input type="text" class="form-control" id="editCompName" name="companyName" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mã Số Thuế</label>
+              <input type="text" class="form-control" id="editTaxCode" name="taxCode">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control" id="editEmail" name="email" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Hotline</label>
+              <input type="tel" class="form-control" id="editPhone" name="phone">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Địa Chỉ Trụ Sở</label>
+              <input type="text" class="form-control" id="editAddress" name="address">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Gói Dịch Vụ</label>
+              <select class="form-select" id="editPlan" name="plan">
+                <option value="trial">Trial</option>
+                <option value="starter">Starter</option>
+                <option value="professional">Professional</option>
+                <option value="enterprise">Enterprise</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Hạn Mức Nhân Viên</label>
+              <input type="number" class="form-control" id="editLimit" name="employeeLimit" step="10">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Trạng Thái</label>
+              <select class="form-select" id="editStatus" name="status">
+                <option value="active">Đang hoạt động (Active)</option>
+                <option value="suspended">Tạm khóa (Suspended)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+            <i class="bi bi-save me-1"></i> Lưu Thay Đổi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: XEM CHI TIẾT DOANH NGHIỆP, QUẢN LÝ ĐẠI DIỆN & NHÂN SỰ -->
+<div class="modal fade" id="viewCompanyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white rounded-top-4 py-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bg-primary text-white rounded-3 p-2 fw-bold" id="viewCompLogo" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+            C
+          </div>
+          <div>
+            <h5 class="modal-title fw-bold mb-0 text-white" id="viewCompName">Tên Doanh Nghiệp</h5>
+            <small class="text-white-50">Mã định danh: <span class="font-monospace text-warning fw-bold" id="viewCompCode">CODE</span></small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- TABS ĐIỀU HƯỚNG BÊN TRONG MODAL (SỔ MENU CHI TIẾT DOANH NGHIỆP) -->
+      <div class="bg-light px-4 pt-3 border-bottom">
+        <ul class="nav nav-tabs border-0" id="viewCompanyTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold" id="tab-overview-btn" data-bs-toggle="tab" data-bs-target="#view-tab-overview" type="button">
+              <i class="bi bi-person-badge-fill me-1 text-primary"></i> 1. Hồ Sơ & Chat Với Quản Lý
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" id="tab-departments-btn" data-bs-toggle="tab" data-bs-target="#view-tab-departments" type="button">
+              <i class="bi bi-diagram-3-fill me-1 text-purple"></i> 2. Quản Lý Phòng Ban (<span id="viewCompDeptCount">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" id="tab-employees-btn" data-bs-toggle="tab" data-bs-target="#view-tab-employees" type="button">
+              <i class="bi bi-people-fill me-1 text-success"></i> 3. Quản Lý Nhân Viên & HR (<span id="viewCompEmpCount">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" id="tab-packages-btn" data-bs-toggle="tab" data-bs-target="#view-tab-packages" type="button">
+              <i class="bi bi-gem me-1 text-warning"></i> 4. Lịch Sử Đăng Ký Gói (<span id="viewCompPackageCount">0</span>)
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="modal-body p-4">
+        <!-- SPINNER LOADING -->
+        <div id="viewCompanyLoading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <div class="text-muted small mt-2">Đang tải dữ liệu hồ sơ doanh nghiệp...</div>
+        </div>
+
+        <div class="tab-content d-none" id="viewCompanyContent">
+          
+          <!-- TAB 1: TỔNG QUAN & QUẢN LÝ ĐẠI DIỆN -->
+          <div class="tab-pane fade show active" id="view-tab-overview" role="tabpanel">
+            <div class="row g-4">
+              <!-- Cột trái: Thông tin Doanh Nghiệp -->
+              <div class="col-md-7">
+                <div class="card border-0 bg-light rounded-4 p-3 h-100">
+                  <h6 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-building me-1"></i> Thông Tin Pháp Nhân & Bản Quyền
+                  </h6>
+                  <div class="row g-2 small">
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">Mã số thuế:</span>
+                      <strong class="font-monospace text-dark" id="viewTaxCode">—</strong>
+                    </div>
+                    <div class="col-sm-6">
+                      <span class="text-muted d-block">Gói bản quyền:</span>
+                      <span id="viewPlanBadge" class="badge bg-primary">Professional</span>
+                    </div>
+                    <div class="col-sm-6 mt-2">
+                      <span class="text-muted d-block">Hạn mức nhân sự:</span>
+                      <strong class="text-dark" id="viewLimit">50 nhân viên</strong>
+                    </div>
+                    <div class="col-sm-6 mt-2">
+                      <span class="text-muted d-block">Trạng thái:</span>
+                      <span id="viewStatusBadge" class="badge bg-success">Đang hoạt động</span>
+                    </div>
+                    <div class="col-12 mt-2">
+                      <span class="text-muted d-block">Hotline & Email:</span>
+                      <strong class="text-dark" id="viewContactInfo">—</strong>
+                    </div>
+                    <div class="col-12 mt-2">
+                      <span class="text-muted d-block">Địa chỉ trụ sở:</span>
+                      <strong class="text-dark" id="viewAddress">—</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cột phải: Quản Lý Đại Diện & Đổi mật khẩu nhanh -->
+              <div class="col-md-5">
+                <div class="card border border-primary-subtle bg-primary bg-opacity-10 rounded-4 p-3 h-100">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="fw-bold text-primary mb-0">
+                      <i class="bi bi-person-badge-fill me-1"></i> Quản Lý Đại Diện
+                    </h6>
+                    <span class="badge bg-primary text-white" id="viewMgrRole">Quản Lý HR</span>
+                  </div>
+
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-3 shadow-xs" id="viewMgrAvatar" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                      M
+                    </div>
+                    <div>
+                      <div class="fw-bold text-dark fs-6" id="viewMgrName">Họ tên quản lý</div>
+                      <small class="text-muted d-block" id="viewMgrEmail">manager@email.com</small>
+                      <small class="text-muted" id="viewMgrPhone">SĐT: —</small>
+                    </div>
+                  </div>
+
+                  <!-- Nút Chat Trực Tiếp Với Quản Lý Này -->
+                  <div class="mb-3">
+                    <a href="#" id="viewMgrChatBtn" class="btn btn-primary btn-sm w-100 rounded-pill shadow-xs">
+                      <i class="bi bi-chat-dots-fill me-1"></i> Chat Trực Tiếp Với Quản Lý Này
+                    </a>
+                  </div>
+
+                  <!-- Đặt lại mật khẩu Quản lý -->
+                  <div class="pt-2 border-top border-primary-subtle">
+                    <label class="form-label fw-semibold text-dark small mb-1">
+                      <i class="bi bi-key-fill text-warning me-1"></i> Cấp lại mật khẩu cho Quản lý này
+                    </label>
+                    <div class="input-group input-group-sm">
+                      <input type="password" class="form-control" id="resetMgrPassInput" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)">
+                      <button class="btn btn-warning fw-semibold" type="button" id="resetMgrPassBtn" onclick="submitResetManagerPassword()">
+                        Cập Nhật
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: DANH SÁCH NHÂN VIÊN TRỰC THUỘC -->
+          <div class="tab-pane fade" id="view-tab-employees" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" id="viewEmployeesTable">
+                <thead class="table-light">
+                  <tr>
+                    <th>Mã NV</th>
+                    <th>Họ Và Tên</th>
+                    <th>Phòng Ban</th>
+                    <th>Chức Vụ</th>
+                    <th>Email & SĐT</th>
+                    <th>Lương Cơ Bản</th>
+                    <th>Trạng Thái</th>
+                  </tr>
+                </thead>
+                <tbody id="viewEmployeesTableBody">
+                  <!-- Render động -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: DANH SÁCH PHÒNG BAN TRỰC THUỘC -->
+          <div class="tab-pane fade" id="view-tab-departments" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" id="viewDepartmentsTable">
+                <thead class="table-light">
+                  <tr>
+                    <th>Mã PB</th>
+                    <th>Tên Phòng Ban</th>
+                    <th>Quản Lý Phòng</th>
+                    <th>Mô Tả</th>
+                  </tr>
+                </thead>
+                <tbody id="viewDepartmentsTableBody">
+                  <!-- Render động -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 4: LỊCH SỬ CÁC GÓI ĐÃ ĐĂNG KÝ MUA -->
+          <div class="tab-pane fade" id="view-tab-packages" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" id="viewPackagesTable">
+                <thead class="table-light">
+                  <tr>
+                    <th>Mã Giao Dịch / Order ID</th>
+                    <th>Gói Bản Quyền</th>
+                    <th>Số Tiền</th>
+                    <th>Phương Thức</th>
+                    <th>Thời Gian</th>
+                    <th>Trạng Thái</th>
+                  </tr>
+                </thead>
+                <tbody id="viewPackagesTableBody">
+                  <!-- Render động -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light rounded-bottom-4 py-2">
+        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentViewingCompanyId = null;
+
+  function openEditCompanyModal(param) {
+    let comp;
+    if (typeof param === 'string') {
+      comp = JSON.parse(param);
+    } else if (param && param.getAttribute) {
+      comp = JSON.parse(param.getAttribute('data-company'));
+    } else {
+      comp = param;
+    }
+    document.getElementById('editCompanyForm').action = '/companies/edit/' + comp._id;
+    document.getElementById('editCompCode').value = comp.companyCode;
+    document.getElementById('editCompName').value = comp.companyName;
+    document.getElementById('editTaxCode').value = comp.taxCode || '';
+    document.getElementById('editEmail').value = comp.email;
+    document.getElementById('editPhone').value = comp.phone || '';
+    document.getElementById('editAddress').value = comp.address || '';
+    document.getElementById('editPlan').value = comp.plan || 'professional';
+    document.getElementById('editLimit').value = comp.employeeLimit || 50;
+    document.getElementById('editStatus').value = comp.status || 'active';
+
+    const modal = new bootstrap.Modal(document.getElementById('editCompanyModal'));
+    modal.show();
+  }
+
+  // Xem chi tiết doanh nghiệp, quản lý đại diện và nhân sự
+  async function viewCompanyDetails(companyId) {
+    currentViewingCompanyId = companyId;
+    const modal = new bootstrap.Modal(document.getElementById('viewCompanyModal'));
+    modal.show();
+
+    const loading = document.getElementById('viewCompanyLoading');
+    const content = document.getElementById('viewCompanyContent');
+    loading.classList.remove('d-none');
+    content.classList.add('d-none');
+
+    // Chuyển về tab 1
+    const firstTab = new bootstrap.Tab(document.getElementById('tab-overview-btn'));
+    firstTab.show();
+
+    try {
+      const res = await fetch(`/companies/api/${companyId}/details`);
+      const result = await res.json();
+
+      if (!result.success) {
+        Swal.fire('Lỗi', result.message || 'Không thể tải chi tiết', 'error');
+        modal.hide();
+        return;
+      }
+
+      const { company, manager, employees, departments } = result.data;
+
+      // 1. Header
+      document.getElementById('viewCompName').innerText = company.companyName;
+      document.getElementById('viewCompCode').innerText = company.companyCode;
+      document.getElementById('viewCompLogo').innerText = (company.companyName || 'C').charAt(0).toUpperCase();
+
+      // 2. Tab 1 - Thông tin công ty
+      document.getElementById('viewTaxCode').innerText = company.taxCode || 'Chưa cung cấp';
+      document.getElementById('viewLimit').innerText = `${company.employeeLimit || 50} nhân viên`;
+      document.getElementById('viewContactInfo').innerText = `${company.email} | ${company.phone || 'Chưa có SĐT'}`;
+      document.getElementById('viewAddress').innerText = company.address || 'Chưa cập nhật địa chỉ trụ sở';
+
+      const planBadge = document.getElementById('viewPlanBadge');
+      planBadge.innerText = (company.plan || 'trial').toUpperCase();
+      planBadge.className = company.plan === 'enterprise' ? 'badge bg-warning text-dark' : 'badge bg-primary';
+
+      const statusBadge = document.getElementById('viewStatusBadge');
+      statusBadge.innerText = company.status === 'active' ? 'Đang hoạt động' : 'Tạm khóa';
+      statusBadge.className = company.status === 'active' ? 'badge bg-success' : 'badge bg-danger';
+
+      // 3. Tab 1 - Quản lý đại diện
+      const mgrName = manager ? (manager.fullName || manager.username) : (company.managerName || 'Chưa tạo tài khoản');
+      const mgrEmail = manager ? manager.email : company.adminEmail;
+      const mgrPhone = manager ? (manager.phone || company.phone) : (company.managerPhone || '—');
+
+      document.getElementById('viewMgrName').innerText = mgrName;
+      document.getElementById('viewMgrEmail').innerText = mgrEmail;
+      document.getElementById('viewMgrPhone').innerText = `SĐT: ${mgrPhone || '—'}`;
+      document.getElementById('viewMgrAvatar').innerText = (mgrName || 'M').charAt(0).toUpperCase();
+      document.getElementById('viewMgrRole').innerText = manager?.role === 'admin' ? 'Super Admin' : 'Quản Lý HR';
+
+      const chatBtn = document.getElementById('viewMgrChatBtn');
+      if (manager && manager._id) {
+        chatBtn.href = `/chat?with=${manager._id}`;
+        chatBtn.classList.remove('disabled');
+      } else {
+        chatBtn.href = '#';
+        chatBtn.classList.add('disabled');
+      }
+
+      // 4. Tab 2 - Danh sách nhân viên (Bao gồm luôn Quản Lý Nhân Sự của công ty đó)
+      const empTbody = document.getElementById('viewEmployeesTableBody');
+      let empRows = '';
+
+      // Dòng đầu tiên: Tài khoản Quản lý nhân sự đại diện của công ty
+      if (manager) {
+        empRows += `
+          <tr class="table-primary border-primary border-opacity-25">
+            <td><span class="badge bg-primary text-white font-monospace fw-bold">QUẢN LÝ</span></td>
+            <td>
+              <strong>${manager.fullName || manager.username}</strong>
+              <span class="badge bg-primary text-white ms-1" style="font-size: 0.65rem;">Quản Lý HR Đại Diện</span>
+            </td>
+            <td><span class="badge bg-primary text-primary bg-opacity-10">Ban Điều Hành / HR</span></td>
+            <td>Trưởng Phòng Nhân Sự</td>
+            <td><small class="text-muted">${manager.email}<br>${manager.phone || '—'}</small></td>
+            <td class="text-primary fw-bold">Quản Trị Viên</td>
+            <td><span class="badge bg-success">Tài Khoản Quản Lý</span></td>
+          </tr>
+        `;
+      }
+
+      if (employees.length === 0 && !manager) {
+        empTbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">Doanh nghiệp này chưa thêm nhân viên nào.</td></tr>`;
+      } else {
+        empRows += employees.map(emp => `
+          <tr>
+            <td><span class="badge bg-light text-dark border font-monospace fw-bold">${emp.employeeCode}</span></td>
+            <td><strong>${emp.lastName} ${emp.firstName}</strong></td>
+            <td><span class="badge bg-primary bg-opacity-10 text-primary">${emp.department || '—'}</span></td>
+            <td>${emp.position || '—'}</td>
+            <td><small class="text-muted">${emp.email}<br>${emp.tel || ''}</small></td>
+            <td class="text-success fw-bold">${(emp.baseSalary || 0).toLocaleString('vi-VN')} đ</td>
+            <td><span class="badge ${emp.status === 'active' ? 'bg-success' : 'bg-secondary'}">${emp.status === 'active' ? 'Chính thức' : emp.status}</span></td>
+          </tr>
+        `).join('');
+        empTbody.innerHTML = empRows;
+      }
+      document.getElementById('viewCompEmpCount').innerText = employees.length + (manager ? 1 : 0);
+
+      // 5. Tab 3 - Danh sách phòng ban
+      document.getElementById('viewCompDeptCount').innerText = departments.length;
+      const deptTbody = document.getElementById('viewDepartmentsTableBody');
+      if (departments.length === 0) {
+        deptTbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">Doanh nghiệp này chưa tạo phòng ban nào.</td></tr>`;
+      } else {
+        deptTbody.innerHTML = departments.map(d => `
+          <tr>
+            <td><span class="badge bg-light text-primary border font-monospace">${d.deptCode || d.departmentCode || 'PB'}</span></td>
+            <td><strong>${d.deptName || d.departmentName}</strong></td>
+            <td><small class="text-muted">${d.managerName || 'Chưa bổ nhiệm'}</small></td>
+            <td><small class="text-muted">${d.description || '—'}</small></td>
+          </tr>
+        `).join('');
+      }
+
+      // 6. Tab 4 - Lịch sử các gói mà quản lý cty đã đăng ký
+      const packageHistory = result.data.packageHistory || [];
+      document.getElementById('viewCompPackageCount').innerText = packageHistory.length;
+      const pkgTbody = document.getElementById('viewPackagesTableBody');
+      if (packageHistory.length === 0) {
+        pkgTbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">Doanh nghiệp này chưa phát sinh giao dịch mua gói bản quyền nào.</td></tr>`;
+      } else {
+        pkgTbody.innerHTML = packageHistory.map(p => `
+          <tr>
+            <td><span class="font-monospace fw-bold text-dark">${p.orderId}</span></td>
+            <td><span class="badge bg-primary-subtle text-primary border">${p.packageType}</span></td>
+            <td class="fw-bold text-success">${(p.amount || 0).toLocaleString('vi-VN')} đ</td>
+            <td><span class="badge bg-light text-dark border">${p.paymentMethod || 'VNPay'}</span></td>
+            <td><small class="text-muted">${new Date(p.createdAt).toLocaleString('vi-VN')}</small></td>
+            <td>
+              <span class="badge ${p.status === 'success' ? 'bg-success' : (p.status === 'pending' ? 'bg-warning' : 'bg-danger')}">
+                ${p.status === 'success' ? 'Thành công' : (p.status === 'pending' ? 'Chờ thanh toán' : 'Thất bại')}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      loading.classList.add('d-none');
+      content.classList.remove('d-none');
+    } catch (err) {
+      console.error('Lỗi khi tải chi tiết:', err);
+      Swal.fire('Lỗi', 'Không thể kết nối máy chủ', 'error');
+      modal.hide();
+    }
+  }
+
+  // Cấp lại mật khẩu nhanh cho Quản lý đại diện của công ty đang xem
+  async function submitResetManagerPassword() {
+    if (!currentViewingCompanyId) return;
+    const input = document.getElementById('resetMgrPassInput');
+    const newPassword = input.value.trim();
+
+    if (!newPassword || newPassword.length < 6) {
+      Swal.fire('Chú ý', 'Mật khẩu phải từ 6 ký tự trở lên', 'warning');
+      return;
+    }
+
+    try {
+      const res = await fetch(`/companies/reset-manager-password/${currentViewingCompanyId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword })
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        Swal.fire('Thành công', result.message, 'success');
+        input.value = '';
+      } else {
+        Swal.fire('Lỗi', result.message || 'Không thể đổi mật khẩu', 'error');
+      }
+    } catch (err) {
+      Swal.fire('Lỗi', 'Không thể kết nối máy chủ', 'error');
+    }
+  }
+</script>

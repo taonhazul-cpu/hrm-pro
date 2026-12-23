@@ -1,0 +1,162 @@
+<div class="row justify-content-center">
+  <div class="col-md-9 col-lg-8">
+    <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+      <!-- HEADER USER BADGE -->
+      <div class="d-flex flex-wrap align-items-center mb-4 gap-3">
+        <% if (user.avatar) { %>
+          <img src="<%= user.avatar %>" alt="avatar" class="rounded-circle border border-3 border-primary shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+        <% } else { %>
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-2 shadow-sm" style="width: 80px; height: 80px;">
+            <%= user.username.charAt(0).toUpperCase() %>
+          </div>
+        <% } %>
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2">
+            <h4 class="mb-0 fw-bold text-dark"><%= user.username %></h4>
+            <% if (user.role === 'admin') { %>
+              <span class="badge bg-danger rounded-pill px-3 py-1"><i class="bi bi-shield-lock-fill me-1"></i>Admin Quản Trị Web</span>
+            <% } else if (user.role === 'hr' || user.role === 'manager') { %>
+              <span class="badge bg-info text-dark rounded-pill px-3 py-1"><i class="bi bi-person-gear me-1"></i>Quản Lý Nhân Sự</span>
+            <% } else { %>
+              <span class="badge bg-success rounded-pill px-3 py-1"><i class="bi bi-person-badge-fill me-1"></i>Nhân Viên</span>
+            <% } %>
+          </div>
+          <p class="text-muted mb-1 small"><i class="bi bi-envelope me-1"></i> <%= user.email %></p>
+          <% if (typeof employee !== 'undefined' && employee) { %>
+            <div class="text-muted small">
+              <span class="badge bg-light text-dark border font-monospace me-1"><%= employee.employeeCode %></span>
+              <span><%= employee.position %> - <strong><%= employee.department %></strong></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <hr class="opacity-25">
+
+      <!-- FORM CẬP NHẬT THÔNG TIN CHÍNH -->
+      <form action="/profile" method="POST" enctype="multipart/form-data">
+        <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-person-gear me-2"></i>1. Thông Tin Tài Khoản & Cá Nhân</h5>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="username" class="form-label fw-semibold">Tên tài khoản (Username) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="username" name="username" value="<%= user.username %>" required>
+          </div>
+
+          <div class="col-md-6">
+            <label for="email" class="form-label fw-semibold">Địa chỉ Email</label>
+            <input type="email" class="form-control bg-light" id="email" value="<%= user.email %>" readonly>
+            <div class="form-text small">Email dùng để đăng nhập và bảo mật, không được sửa.</div>
+          </div>
+
+          <% if (typeof employee !== 'undefined' && employee) { %>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Họ & Tên Đệm</label>
+              <input type="text" class="form-control" name="lastName" value="<%= employee.lastName %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tên Gọi</label>
+              <input type="text" class="form-control" name="firstName" value="<%= employee.firstName %>">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Số Điện Thoại</label>
+              <input type="tel" class="form-control" name="tel" value="<%= employee.tel %>">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Giới Tính</label>
+              <select class="form-select" name="gender">
+                <option value="Nam" <%= employee.gender === 'Nam' ? 'selected' : '' %>>Nam</option>
+                <option value="Nữ" <%= employee.gender === 'Nữ' ? 'selected' : '' %>>Nữ</option>
+                <option value="Khác" <%= employee.gender === 'Khác' ? 'selected' : '' %>>Khác</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Ngày Sinh</label>
+              <input type="date" class="form-control" name="birthDate" value="<%= employee.birthDate ? new Date(employee.birthDate).toISOString().split('T')[0] : '' %>">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Phòng Ban Trực Thuộc</label>
+              <input type="text" class="form-control bg-light" value="<%= employee.department %>" readonly>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Địa Chỉ Hiện Tại</label>
+              <input type="text" class="form-control" name="address" value="<%= employee.address || '' %>" placeholder="Địa chỉ nơi ở hiện tại...">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-bank me-1"></i>Ngân Hàng Nhận Lương</label>
+              <input type="text" class="form-control" name="bankName" value="<%= employee.bankName || 'Vietcombank' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-credit-card me-1"></i>Số Tài Khoản</label>
+              <input type="text" class="form-control font-monospace" name="bankAccount" value="<%= employee.bankAccount || '' %>">
+            </div>
+          <% } %>
+
+          <!-- Tải lên ảnh đại diện -->
+          <div class="col-12">
+            <label for="avatarInput" class="form-label fw-semibold"><i class="bi bi-camera me-1"></i>Tải lên ảnh đại diện mới</label>
+            <input class="form-control" type="file" id="avatarInput" name="avatar" accept="image/*" onchange="previewAvatar(event)">
+            <div class="mt-2 text-center" id="avatarPreviewContainer" style="display: none;">
+              <img id="avatarPreview" src="#" alt="Preview" class="rounded-circle border border-2 border-primary shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+              <small class="text-muted d-block mt-1">Ảnh đại diện mới xem trước</small>
+            </div>
+          </div>
+        </div>
+
+        <hr class="opacity-25 my-4">
+
+        <!-- PHẦN ĐỔI MẬT KHẨU (BẢO MẬT) -->
+        <div class="bg-light p-3 rounded-4 mb-4 border">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-lock me-2 text-warning"></i>2. Đổi Mật Khẩu (Tùy chọn)</h6>
+            <small class="text-muted">Để trống nếu không muốn đổi</small>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+              <input type="password" class="form-control form-control-sm" name="currentPassword" placeholder="••••••••">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Mật khẩu mới (>= 6 ký tự)</label>
+              <input type="password" class="form-control form-control-sm" name="newPassword" placeholder="••••••••" minlength="6">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
+              <input type="password" class="form-control form-control-sm" name="confirmPassword" placeholder="••••••••" minlength="6">
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <a href="<%= user.role === 'employee' ? '/portal' : '/dashboard' %>" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-1"></i> Quay Lại
+          </a>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+            <i class="bi bi-save me-1"></i> Lưu Tất Cả Thay Đổi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function previewAvatar(event) {
+    const input = event.target;
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('avatarPreview').src = e.target.result;
+        document.getElementById('avatarPreviewContainer').style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+</script>

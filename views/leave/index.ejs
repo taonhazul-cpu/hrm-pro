@@ -1,0 +1,245 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Quản Lý Đơn Xin Nghỉ Phép</h3>
+    <p class="text-muted small mb-0">Theo dõi, kiểm duyệt và xử lý đơn xin nghỉ của nhân sự thuộc các phòng ban</p>
+  </div>
+  <button type="button" class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#createLeaveModal">
+    <i class="bi bi-file-earmark-plus me-1"></i> Nộp Đơn Nghỉ Phép Mới
+  </button>
+</div>
+
+<!-- 4 Thẻ Thống Kê Đơn -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Tổng Số Đơn</span>
+          <h2 class="fw-bold mt-2 mb-0"><%= stats.total %></h2>
+        </div>
+        <div class="icon-box bg-stat-blue"><i class="bi bi-folder2-open"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Chờ Phê Duyệt</span>
+          <h2 class="fw-bold mt-2 mb-0 text-warning"><%= stats.pendingCount %></h2>
+        </div>
+        <div class="icon-box bg-stat-orange"><i class="bi bi-clock"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Đã Chấp Thuận</span>
+          <h2 class="fw-bold mt-2 mb-0 text-success"><%= stats.approvedCount %></h2>
+        </div>
+        <div class="icon-box bg-stat-green"><i class="bi bi-check2-circle"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Đã Từ Chối</span>
+          <h2 class="fw-bold mt-2 mb-0 text-danger"><%= stats.rejectedCount %></h2>
+        </div>
+        <div class="icon-box bg-stat-purple"><i class="bi bi-x-circle"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bộ Lọc Doanh Nghiệp Dành Cho Admin -->
+<% if (locals.currentUser?.role === 'admin' && typeof companies !== 'undefined' && companies.length > 0) { %>
+  <div class="card shadow-sm border-0 rounded-4 p-3 mb-4">
+    <form action="/leaves" method="GET" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-muted mb-1">Lọc Theo Doanh Nghiệp:</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-buildings text-primary"></i></span>
+          <select class="form-select bg-light" name="company" onchange="this.form.submit()">
+            <option value="">-- Toàn Bộ Doanh Nghiệp --</option>
+            <% companies.forEach(c => { %>
+              <option value="<%= c.companyCode %>" <%= (typeof companyParam !== 'undefined' && companyParam.toUpperCase() === c.companyCode.toUpperCase()) ? 'selected' : '' %>>
+                <%= c.companyCode %> - <%= c.companyName %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-1">Trạng Thái Đơn:</label>
+        <select class="form-select bg-light" name="status" onchange="this.form.submit()">
+          <option value="">-- Tất cả trạng thái --</option>
+          <option value="pending" <%= statusFilter === 'pending' ? 'selected' : '' %>>Chờ Duyệt</option>
+          <option value="approved" <%= statusFilter === 'approved' ? 'selected' : '' %>>Đã Duyệt</option>
+          <option value="rejected" <%= statusFilter === 'rejected' ? 'selected' : '' %>>Từ Chối</option>
+        </select>
+      </div>
+      <div class="col-md-3 mt-md-4">
+        <% if (typeof companyParam !== 'undefined' && companyParam) { %>
+          <a href="/leaves" class="btn btn-outline-secondary rounded-pill px-3" title="Xem tất cả"><i class="bi bi-arrow-counterclockwise me-1"></i> Xem Tất Cả</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<!-- Thông báo trạng thái lọc theo Công ty -->
+<% if (typeof companyParam !== 'undefined' && companyParam) { %>
+  <div class="alert alert-primary bg-primary-subtle border-0 rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between shadow-xs">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-building-check fs-4 text-primary me-2"></i>
+      <div>
+        <strong class="text-dark">Đang xem đơn nghỉ phép của doanh nghiệp:</strong>
+        <span class="badge bg-primary fs-6 font-monospace ms-1"><%= companyParam.toUpperCase() %></span>
+      </div>
+    </div>
+    <a href="/leaves" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-xs">
+      <i class="bi bi-x-circle me-1"></i> Xem Toàn Bộ Doanh Nghiệp
+    </a>
+  </div>
+<% } %>
+
+<!-- Bảng Đơn Nghỉ Phép -->
+<div class="card hrm-table border-0 shadow-sm rounded-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Nhân Viên</th>
+          <% if (locals.currentUser?.role === 'admin') { %>
+            <th>Doanh Nghiệp</th>
+          <% } %>
+          <th>Phòng Ban</th>
+          <th>Loại Nghỉ Phép</th>
+          <th>Thời Gian Nghỉ</th>
+          <th>Số Ngày</th>
+          <th>Lý Do</th>
+          <th>Trạng Thái</th>
+          <th class="text-end">Phê Duyệt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (leaves && leaves.length > 0) { %>
+          <% leaves.forEach(item => { %>
+            <tr>
+              <td>
+                <div class="fw-bold"><%= item.employeeName %></div>
+                <small class="text-muted font-monospace"><%= item.employeeCode %></small>
+              </td>
+              <% if (locals.currentUser?.role === 'admin') { %>
+                <td>
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fw-bold px-2 py-1">
+                    <i class="bi bi-building me-1"></i><%= item.companyCode || (typeof companyParam !== 'undefined' && companyParam ? companyParam.toUpperCase() : 'CHUNG') %>
+                  </span>
+                </td>
+              <% } %>
+              <td><span class="badge bg-light text-dark border"><%= item.department %></span></td>
+              <td><span class="badge bg-info bg-opacity-10 text-info"><%= item.leaveType %></span></td>
+              <td>
+                <small class="d-block"><i class="bi bi-calendar-event me-1 text-muted"></i>Từ: <%= new Date(item.startDate).toLocaleDateString('vi-VN') %></small>
+                <small class="d-block"><i class="bi bi-calendar-check me-1 text-muted"></i>Đến: <%= new Date(item.endDate).toLocaleDateString('vi-VN') %></small>
+              </td>
+              <td><strong class="text-primary"><%= item.totalDays %></strong> ngày</td>
+              <td><span class="small text-muted"><%= item.reason %></span></td>
+              <td>
+                <% if (item.status === 'pending') { %>
+                  <span class="badge-status badge-probation">Chờ Duyệt</span>
+                <% } else if (item.status === 'approved') { %>
+                  <span class="badge-status badge-active">Đã Duyệt</span>
+                <% } else { %>
+                  <span class="badge-status badge-resigned">Từ Chối</span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <% if (item.status === 'pending') { %>
+                  <div class="d-inline-flex gap-1">
+                    <form action="/leaves/status/<%= item._id %>" method="POST">
+                      <input type="hidden" name="status" value="approved">
+                      <button type="submit" class="btn btn-sm btn-success" title="Duyệt đơn"><i class="bi bi-check-lg"></i> Duyệt</button>
+                    </form>
+                    <form action="/leaves/status/<%= item._id %>" method="POST">
+                      <input type="hidden" name="status" value="rejected">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Từ chối"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                  </div>
+                <% } else { %>
+                  <span class="text-muted small"><i class="bi bi-check2 me-1"></i>Đã xử lý</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              Chưa có đơn xin nghỉ phép nào được nộp.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Nộp Đơn Nghỉ Phép -->
+<div class="modal fade" id="createLeaveModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-plus text-primary me-2"></i>Nộp Đơn Nghỉ Phép Mới</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/leaves/create" method="POST">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Chọn Nhân Viên <span class="text-danger">*</span></label>
+            <select class="form-select" name="employeeId" required>
+              <option value="">-- Chọn nhân viên --</option>
+              <% if (employees && employees.length > 0) { %>
+                <% employees.forEach(e => { %>
+                  <option value="<%= e._id %>"><%= e.employeeCode %> - <%= e.lastName %> <%= e.firstName %> (<%= e.department %>)</option>
+                <% }) %>
+              <% } %>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Loại Nghỉ Phép</label>
+            <select class="form-select" name="leaveType">
+              <option value="Nghỉ phép năm">Nghỉ phép năm (Có hưởng lương)</option>
+              <option value="Nghỉ ốm đau">Nghỉ ốm đau (Hưởng chế độ BHXH)</option>
+              <option value="Nghỉ việc riêng">Nghỉ việc riêng (Không hưởng lương)</option>
+              <option value="Làm việc từ xa (WFH)">Làm việc từ xa (WFH)</option>
+              <option value="Nghỉ thai sản">Nghỉ thai sản</option>
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Từ Ngày <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="startDate" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Đến Ngày <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" name="endDate" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Lý Do Nghỉ Phép <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="reason" rows="2" placeholder="Nêu rõ lý do và bàn giao công việc..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Gửi Đơn Xin Nghỉ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

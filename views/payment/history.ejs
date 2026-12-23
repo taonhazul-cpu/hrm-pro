@@ -1,0 +1,136 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h2 class="fw-bold mb-1"><i class="bi bi-wallet2 text-success me-2"></i>Lịch Sử Giao Dịch Thanh Toán</h2>
+    <p class="text-muted small mb-0">
+      <% if (locals.currentUser?.role === 'admin') { %>
+        Theo dõi toàn bộ các đơn hàng thanh toán mua gói bản quyền từ các doanh nghiệp trên hệ thống (Admin sở hữu toàn quyền, không cần mua gói)
+      <% } else { %>
+        Theo dõi toàn bộ các lần thanh toán, mua gói bản quyền của doanh nghiệp
+      <% } %>
+    </p>
+  </div>
+  <% if (locals.currentUser?.role === 'hr' || locals.currentUser?.role === 'manager') { %>
+    <a href="/payment/packages" class="btn btn-outline-warning text-dark fw-semibold shadow-xs">
+      <i class="bi bi-gem me-1"></i> Nâng Cấp Thêm
+    </a>
+  <% } else if (locals.currentUser?.role === 'admin') { %>
+    <div class="d-flex gap-2">
+      <a href="/payment/revenue" class="btn btn-outline-success fw-semibold shadow-xs">
+        <i class="bi bi-graph-up-arrow me-1"></i> Thống Kê Thu Nhập Web
+      </a>
+      <a href="/payment/packages" class="btn btn-outline-primary fw-semibold shadow-xs">
+        <i class="bi bi-gear-fill me-1"></i> Chỉnh Sửa Các Gói
+      </a>
+    </div>
+  <% } %>
+</div>
+
+<!-- Bộ lọc Lịch Sử Mua Gói Theo Doanh Nghiệp Cho Admin -->
+<% if (locals.currentUser?.role === 'admin' && typeof companies !== 'undefined' && companies.length > 0) { %>
+  <div class="card shadow-sm border-0 rounded-4 p-3 mb-4">
+    <form action="/payment/history" method="GET" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-muted mb-1">Lọc Lịch Sử Mua Gói Theo Doanh Nghiệp:</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-buildings text-primary"></i></span>
+          <select class="form-select bg-light" name="company" onchange="this.form.submit()">
+            <option value="">-- Toàn Bộ Doanh Nghiệp (Tất Cả) --</option>
+            <% companies.forEach(c => { %>
+              <option value="<%= c.companyCode %>" <%= (typeof companyParam !== 'undefined' && companyParam.toUpperCase() === c.companyCode.toUpperCase()) ? 'selected' : '' %>>
+                <%= c.companyCode %> - <%= c.companyName %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="col-md-4 mt-md-4">
+        <% if (typeof companyParam !== 'undefined' && companyParam) { %>
+          <a href="/payment/history" class="btn btn-outline-secondary rounded-pill px-3" title="Xem tất cả"><i class="bi bi-arrow-counterclockwise me-1"></i> Xem Tất Cả Doanh Nghiệp</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<!-- Thông báo trạng thái lọc theo Công ty -->
+<% if (typeof companyParam !== 'undefined' && companyParam) { %>
+  <div class="alert alert-primary bg-primary-subtle border-0 rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between shadow-xs">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-building-check fs-4 text-primary me-2"></i>
+      <div>
+        <strong class="text-dark">Đang xem các lần mua gói bản quyền của doanh nghiệp:</strong>
+        <span class="badge bg-primary fs-6 font-monospace ms-1"><%= companyParam.toUpperCase() %></span>
+      </div>
+    </div>
+    <a href="/payment/history" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-xs">
+      <i class="bi bi-x-circle me-1"></i> Xem Toàn Bộ Doanh Nghiệp
+    </a>
+  </div>
+<% } %>
+
+<div class="card shadow-sm border-0 rounded-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Mã Đơn Hàng</th>
+          <% if (locals.currentUser?.role === 'admin') { %>
+            <th scope="col">Người Mua / Doanh Nghiệp</th>
+          <% } %>
+          <th scope="col">Gói Dịch Vụ</th>
+          <th scope="col">Số Tiền (VNĐ)</th>
+          <th scope="col">Phương Thức</th>
+          <th scope="col">Mã GD Ngân Hàng</th>
+          <th scope="col">Thời Gian</th>
+          <th scope="col" class="text-center">Trạng Thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (payments && payments.length > 0) { %>
+          <% payments.forEach(p => { %>
+            <tr>
+              <td><code><%= p.orderId %></code></td>
+              <% if (locals.currentUser?.role === 'admin') { %>
+                <td>
+                  <div class="fw-semibold text-dark"><%= p.userId?.fullName || p.userId?.username || 'Doanh Nghiệp' %></div>
+                  <small class="text-muted"><%= p.companyId?.companyName || p.companyCode || p.userId?.email || '' %></small>
+                </td>
+              <% } %>
+              <td class="fw-semibold"><%= p.orderInfo %></td>
+              <td class="fw-bold text-success"><%= p.amount.toLocaleString('vi-VN') %> đ</td>
+              <td><span class="badge bg-light text-dark border">VNPay</span></td>
+              <td><%= p.bankCode ? p.bankCode + ' - ' + (p.transactionNo || 'N/A') : 'Chưa có' %></td>
+              <td><%= new Date(p.createdAt).toLocaleString('vi-VN') %></td>
+              <td class="text-center">
+                <% if (p.status === 'success') { %>
+                  <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Thành Công</span>
+                <% } else if (p.status === 'failed') { %>
+                  <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Thất Bại</span>
+                <% } else { %>
+                  <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Chờ Xử Lý</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        <% } else { %>
+          <tr>
+            <td colspan="<%= locals.currentUser?.role === 'admin' ? 8 : 7 %>" class="text-center py-5 text-muted">
+              <i class="bi bi-receipt-cutoff fs-1 d-block mb-2 text-secondary"></i>
+              <% if (locals.currentUser?.role === 'admin') { %>
+                <p class="mb-2">Chưa có giao dịch mua gói nào được ghi nhận trên hệ thống.</p>
+                <a href="/payment/packages" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-gear me-1"></i> Quản lý & Chỉnh sửa gói dịch vụ
+                </a>
+              <% } else { %>
+                <p class="mb-2">Doanh nghiệp của bạn chưa thực hiện giao dịch thanh toán nào.</p>
+                <a href="/payment/packages" class="btn btn-sm btn-primary">
+                  <i class="bi bi-gem me-1"></i> Mua gói bản quyền ngay
+                </a>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

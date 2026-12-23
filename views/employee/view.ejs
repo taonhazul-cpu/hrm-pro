@@ -1,0 +1,125 @@
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a href="/employees" class="text-decoration-none">Nhân Viên</a></li>
+            <li class="breadcrumb-item active">Hồ Sơ Chi Tiết</li>
+          </ol>
+        </nav>
+        <h3 class="fw-bold mb-0">Hồ Sơ: <%= employee.lastName %> <%= employee.firstName %> (<%= employee.employeeCode %>)</h3>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/employees/edit/<%= employee._id %>" class="btn btn-primary shadow-sm">
+          <i class="bi bi-pencil me-1"></i> Chỉnh Sửa
+        </a>
+        <a href="/employees" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Quay Lại
+        </a>
+      </div>
+    </div>
+
+    <!-- Card Thông Tin Tổng Quan -->
+    <div class="card shadow-sm border-0 p-4 mb-4">
+      <div class="d-flex flex-column flex-md-row align-items-center gap-4 pb-4 border-bottom">
+        <% if (employee.avatar) { %>
+          <img src="<%= employee.avatar %>" alt="avatar" style="width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid #4361ee;">
+        <% } else { %>
+          <div style="width: 110px; height: 110px; border-radius: 50%; background: linear-gradient(135deg, #4361ee, #4cc9f0); color: #fff; font-size: 2.5rem; font-weight: bold; display: flex; align-items: center; justify-content: center;">
+            <%= employee.firstName.charAt(0) %>
+          </div>
+        <% } %>
+        <div class="text-center text-md-start flex-grow-1">
+          <div class="d-flex flex-wrap align-items-center gap-2 justify-content-center justify-content-md-start mb-1">
+            <h3 class="fw-bold mb-0"><%= employee.lastName %> <%= employee.firstName %></h3>
+            <span class="badge bg-light text-dark border font-monospace"><%= employee.employeeCode %></span>
+            <% if (employee.status === 'active') { %>
+              <span class="badge-status badge-active">Chính Thức</span>
+            <% } else if (employee.status === 'probation') { %>
+              <span class="badge-status badge-probation">Thử Việc</span>
+            <% } else { %>
+              <span class="badge-status badge-resigned">Đã Thôi Việc</span>
+            <% } %>
+          </div>
+          <p class="text-muted mb-2"><i class="bi bi-briefcase me-1"></i><%= employee.position %> - <strong><%= employee.department %></strong></p>
+          <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-md-start small text-muted">
+            <span><i class="bi bi-envelope me-1 text-primary"></i><%= employee.email %></span>
+            <span><i class="bi bi-telephone me-1 text-success"></i><%= employee.tel %></span>
+            <span><i class="bi bi-calendar-event me-1 text-info"></i>Ngày vào làm: <%= new Date(employee.joinDate).toLocaleDateString('vi-VN') %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lưới thông tin chi tiết -->
+      <div class="row g-4 mt-2">
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3">
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-lines-fill me-2"></i>Thông Tin Cá Nhân & Cư Trú</h6>
+            <div class="mb-2"><span class="text-muted small">Giới tính:</span> <strong><%= employee.gender %></strong></div>
+            <div class="mb-2"><span class="text-muted small">Ngày sinh:</span> <strong><%= employee.birthDate ? new Date(employee.birthDate).toLocaleDateString('vi-VN') : 'Chưa cập nhật' %></strong></div>
+            <div class="mb-2"><span class="text-muted small">Địa chỉ:</span> <strong><%= employee.address || 'Chưa cập nhật' %></strong></div>
+            <div><span class="text-muted small">Loại hợp đồng:</span> <span class="badge bg-secondary"><%= employee.contractType %></span></div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3">
+            <h6 class="fw-bold text-success mb-3"><i class="bi bi-cash-coin me-2"></i>Thông Tin Chế Độ & Lương Bổng</h6>
+            <div class="mb-2"><span class="text-muted small">Lương cơ bản:</span> <span class="fw-bold text-success fs-5"><%= (employee.baseSalary || 0).toLocaleString('vi-VN') %> VNĐ</span></div>
+            <div class="mb-2"><span class="text-muted small">Phụ cấp hàng tháng:</span> <strong>+<%= (employee.allowance || 0).toLocaleString('vi-VN') %> VNĐ</strong></div>
+            <div class="mb-2"><span class="text-muted small">Ngân hàng chi trả:</span> <strong><%= employee.bankName || 'Vietcombank' %></strong></div>
+            <div><span class="text-muted small">Số tài khoản:</span> <code class="fw-bold text-dark"><%= employee.bankAccount || 'Chưa liên kết' %></code></div>
+          </div>
+        </div>
+
+        <!-- THÔNG TIN TÀI KHOẢN ĐĂNG NHẬP -->
+        <div class="col-12">
+          <div class="p-3 rounded-3 border bg-white shadow-xs">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold text-dark mb-0">
+                <i class="bi bi-shield-lock-fill text-warning me-2"></i>Tài Khoản Đăng Nhập Của Nhân Viên
+              </h6>
+              <a href="/employees/edit/<%= employee._id %>#passwordSection" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <i class="bi bi-key me-1"></i> Cấp / Đổi Mật Khẩu
+              </a>
+            </div>
+
+            <% if (typeof linkedUser !== 'undefined' && linkedUser) { %>
+              <div class="row g-2 small">
+                <div class="col-md-3">
+                  <span class="text-muted">Tên Đăng Nhập:</span> <strong class="text-primary font-monospace"><%= linkedUser.username %></strong>
+                </div>
+                <div class="col-md-3">
+                  <span class="text-muted">Email Đăng Nhập:</span> <strong><%= linkedUser.email %></strong>
+                </div>
+                <div class="col-md-3">
+                  <span class="text-muted">Vai Trò:</span> 
+                  <% if (linkedUser.role === 'admin') { %>
+                    <span class="badge bg-danger">Admin Quản Trị Web</span>
+                  <% } else if (linkedUser.role === 'hr' || linkedUser.role === 'manager') { %>
+                    <span class="badge bg-info text-dark">Quản Lý Nhân Sự</span>
+                  <% } else { %>
+                    <span class="badge bg-success">Nhân Viên</span>
+                  <% } %>
+                </div>
+                <div class="col-md-3">
+                  <span class="text-muted">Trạng Thái:</span> <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Đang Hoạt Động</span>
+                </div>
+              </div>
+            <% } else { %>
+              <div class="alert alert-warning py-2 px-3 small mb-0 rounded-3 d-flex align-items-center justify-content-between">
+                <div>
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i> Nhân viên này chưa được cấp tài khoản để đăng nhập vào Cổng Nhân Viên.
+                </div>
+                <a href="/employees/edit/<%= employee._id %>#passwordSection" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 py-1">
+                  Cấp Tài Khoản Ngay
+                </a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

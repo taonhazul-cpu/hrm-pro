@@ -1,0 +1,70 @@
+<div class="row justify-content-center mt-4">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm p-4 text-center">
+      <% if (success) { %>
+        <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+          <i class="bi bi-check-lg fs-1"></i>
+        </div>
+        <h3 class="fw-bold text-success">Thanh Toán Thành Công!</h3>
+        <p class="text-muted"><%= message %></p>
+
+        <div class="bg-light p-3 rounded-3 text-start my-4 border">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Mã đơn hàng:</span>
+            <span class="fw-bold text-dark"><%= result.orderId %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Số tiền thanh toán:</span>
+            <span class="fw-bold text-success"><%= (result.amount).toLocaleString('vi-VN') %> VNĐ</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Mã GD VNPay:</span>
+            <span class="fw-bold text-dark"><%= result.transactionNo || 'N/A' %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Ngân hàng:</span>
+            <span class="fw-bold text-dark"><%= result.bankCode || 'VNPAY' %></span>
+          </div>
+          <% if (typeof vipExpiresAt !== 'undefined') { %>
+            <div class="d-flex justify-content-between pt-2 border-top">
+              <span class="text-muted small">Thời hạn VIP mới:</span>
+              <span class="fw-bold text-primary"><%= new Date(vipExpiresAt).toLocaleDateString('vi-VN') %></span>
+            </div>
+          <% } %>
+        </div>
+
+        <p class="small text-muted"><i class="bi bi-envelope-check text-success me-1"></i>Hệ thống đã tự động gửi hóa đơn điện tử xác nhận vào hộp thư email của bạn.</p>
+
+        <div class="d-flex justify-content-center gap-2 mt-3">
+          <a href="/dashboard" class="btn btn-primary px-4"><i class="bi bi-grid me-1"></i> Về Dashboard</a>
+          <a href="/employees" class="btn btn-outline-primary px-4"><i class="bi bi-people me-1"></i> Quản Lý Nhân Sự</a>
+          <a href="/payment/history" class="btn btn-outline-secondary px-4"><i class="bi bi-receipt me-1"></i> Lịch Sử Giao Dịch</a>
+        </div>
+      <% } else { %>
+        <div class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+          <i class="bi bi-x-lg fs-1"></i>
+        </div>
+        <h3 class="fw-bold text-danger">Giao Dịch Thất Bại!</h3>
+        <p class="text-muted"><%= message %></p>
+
+        <% if (result.orderId) { %>
+          <div class="bg-light p-3 rounded-3 text-start my-4 border">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small">Mã đơn hàng:</span>
+              <span class="fw-bold text-dark"><%= result.orderId %></span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted small">Mã phản hồi lỗi:</span>
+              <span class="fw-bold text-danger"><%= result.responseCode %></span>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="d-flex justify-content-center gap-2 mt-4">
+          <a href="/payment/packages" class="btn btn-warning px-4"><i class="bi bi-arrow-repeat me-1"></i> Thử Lại Giao Dịch</a>
+          <a href="/dashboard" class="btn btn-outline-secondary px-4">Về Trang Chủ</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

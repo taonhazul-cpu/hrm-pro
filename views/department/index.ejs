@@ -1,0 +1,163 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold mb-1"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Cơ Cấu Tổ Chức & Phòng Ban</h3>
+    <p class="text-muted small mb-0">Quản trị danh mục các khối phòng ban, bổ nhiệm trưởng phòng và phân bổ nhân sự các doanh nghiệp</p>
+  </div>
+  <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#addDeptModal">
+    <i class="bi bi-plus-circle me-1"></i> Thêm Phòng Ban Mới
+  </button>
+</div>
+
+<!-- Bộ lọc Công Ty dành riêng cho Admin Quản Trị Web -->
+<% if (locals.currentUser?.role === 'admin' && typeof companies !== 'undefined' && companies.length > 0) { %>
+  <div class="card shadow-sm border-0 rounded-4 p-3 mb-4">
+    <form action="/departments" method="GET" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-muted mb-1">Lọc Phòng Ban Theo Doanh Nghiệp:</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-buildings text-primary"></i></span>
+          <select class="form-select bg-light" name="company" onchange="this.form.submit()">
+            <option value="">-- Toàn Bộ Doanh Nghiệp (Tất Cả) --</option>
+            <% companies.forEach(c => { %>
+              <option value="<%= c.companyCode %>" <%= (typeof companyParam !== 'undefined' && companyParam.toUpperCase() === c.companyCode.toUpperCase()) ? 'selected' : '' %>>
+                <%= c.companyCode %> - <%= c.companyName %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="col-md-3 mt-md-4">
+        <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-funnel me-1"></i> Lọc Dữ Liệu</button>
+        <% if (typeof companyParam !== 'undefined' && companyParam) { %>
+          <a href="/departments" class="btn btn-outline-secondary rounded-pill ms-1" title="Xem tất cả"><i class="bi bi-arrow-counterclockwise"></i></a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<!-- Thông báo trạng thái lọc theo Công ty -->
+<% if (typeof companyParam !== 'undefined' && companyParam) { %>
+  <div class="alert alert-primary bg-primary-subtle border-0 rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between shadow-xs">
+    <div class="d-flex align-items-center">
+      <i class="bi bi-building-check fs-4 text-primary me-2"></i>
+      <div>
+        <strong class="text-dark">Đang xem các khối phòng ban của doanh nghiệp:</strong>
+        <span class="badge bg-primary fs-6 font-monospace ms-1"><%= companyParam.toUpperCase() %></span>
+      </div>
+    </div>
+    <a href="/departments" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-xs">
+      <i class="bi bi-x-circle me-1"></i> Xem Toàn Bộ Doanh Nghiệp
+    </a>
+  </div>
+<% } %>
+
+<!-- Lưới danh sách phòng ban -->
+<div class="row g-4">
+  <% if (departments && departments.length > 0) { %>
+    <% departments.forEach(dept => { %>
+      <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0 p-4 rounded-4 position-relative">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="bg-primary bg-opacity-10 text-primary rounded-4 p-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 52px; height: 52px;">
+              <i class="bi bi-diagram-3-fill fs-4"></i>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-1">
+              <span class="badge bg-light text-dark border font-monospace fw-bold"><%= dept.deptCode %></span>
+              <% if (locals.currentUser?.role === 'admin' && dept.companyCode) { %>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace fw-bold" style="font-size: 0.68rem;">
+                  <i class="bi bi-building me-1"></i><%= dept.companyCode %>
+                </span>
+              <% } %>
+            </div>
+          </div>
+
+          <h5 class="fw-bold mb-1 text-dark"><%= dept.deptName %></h5>
+          <p class="text-muted small mb-3"><%= dept.description || 'Không có mô tả chi tiết' %></p>
+
+          <div class="bg-light p-3 rounded-4 small mb-3 border border-light-subtle">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted"><i class="bi bi-person-badge me-1"></i>Trưởng phòng:</span>
+              <strong class="text-dark"><%= dept.managerName || 'Chưa bổ nhiệm' %></strong>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted"><i class="bi bi-people me-1"></i>Nhân sự:</span>
+              <span class="badge bg-primary rounded-pill px-2 py-1"><%= dept.employeeCount || 0 %> thành viên</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>Vị trí:</span>
+              <span><%= dept.location || 'Trụ sở chính' %></span>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+            <a href="/employees?<%= dept.companyCode ? 'company=' + dept.companyCode + '&' : '' %>department=<%= encodeURIComponent(dept.deptName) %>" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+              <i class="bi bi-people-fill me-1"></i> DS Nhân viên (<%= dept.employeeCount || 0 %>)
+            </a>
+            <form action="/departments/delete/<%= dept._id %>" method="POST" onsubmit="return confirm('Bạn có chắc muốn xóa phòng ban này?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" title="Xóa phòng ban">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="col-12 text-center py-5 text-muted">
+      Chưa có phòng ban nào được tạo.
+    </div>
+  <% } %>
+</div>
+
+<!-- Modal Thêm Phòng Ban Mới -->
+<div class="modal fade" id="addDeptModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle text-primary me-2"></i>Thêm Phòng Ban Mới</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/departments/add" method="POST">
+        <div class="modal-body">
+          <% if (locals.currentUser?.role === 'admin' && typeof companies !== 'undefined' && companies.length > 0) { %>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Thuộc Doanh Nghiệp <span class="text-danger">*</span></label>
+              <select class="form-select" name="companyCode" required>
+                <% companies.forEach(c => { %>
+                  <option value="<%= c.companyCode %>" <%= (typeof companyParam !== 'undefined' && companyParam.toUpperCase() === c.companyCode.toUpperCase()) ? 'selected' : '' %>>
+                    <%= c.companyCode %> - <%= c.companyName %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          <% } %>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Mã Phòng Ban <span class="text-danger">*</span></label>
+            <input type="text" class="form-control font-monospace" name="deptCode" placeholder="VD: PB_IT, PB_HR..." required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Tên Phòng Ban <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="deptName" placeholder="VD: Phòng Kỹ Thuật (IT)..." required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Trưởng Phòng</label>
+            <input type="text" class="form-control" name="managerName" placeholder="Họ và tên Trưởng phòng">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Khu Vực / Tầng Làm Việc</label>
+            <input type="text" class="form-control" name="location" placeholder="Tầng 4, Tòa nhà Innovation">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Mô Tả Chức Năng</label>
+            <textarea class="form-control" name="description" rows="2" placeholder="Chức năng, nhiệm vụ phòng ban..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i> Tạo Phòng Ban</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

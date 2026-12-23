@@ -1,0 +1,104 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a href="/payroll" class="text-decoration-none">Bảng Lương</a></li>
+            <li class="breadcrumb-item active">Phiếu Lương Chi Tiết</li>
+          </ol>
+        </nav>
+        <h3 class="fw-bold mb-0">Phiếu Lương: <%= payroll.employeeName %></h3>
+      </div>
+      <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-dark shadow-sm">
+          <i class="bi bi-printer me-1"></i> In Phiếu Lương
+        </button>
+        <a href="/payroll" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Quay Lại
+        </a>
+      </div>
+    </div>
+
+    <!-- Mẫu Phiếu Lương Chuẩn -->
+    <div class="card shadow border-0 p-5 bg-white">
+      <div class="d-flex justify-content-between align-items-center pb-4 border-bottom mb-4">
+        <div>
+          <h4 class="fw-bold text-primary mb-1"><i class="bi bi-building-gear me-2"></i>HRM PRO SYSTEM</h4>
+          <p class="text-muted small mb-0">Hệ Thống Quản Trị Nhân Sự & Tiền Lương Doanh Nghiệp</p>
+        </div>
+        <div class="text-end">
+          <h5 class="fw-bold mb-0 text-dark">PHIẾU LƯƠNG NHÂN VIÊN</h5>
+          <span class="badge bg-primary bg-opacity-10 text-primary">Kỳ Lương: Tháng <%= payroll.month %></span>
+        </div>
+      </div>
+
+      <!-- Thông tin nhân viên -->
+      <div class="row g-3 mb-4 bg-light p-3 rounded-3">
+        <div class="col-sm-6">
+          <div><span class="text-muted small">Họ và tên:</span> <strong><%= payroll.employeeName %></strong></div>
+          <div><span class="text-muted small">Mã nhân viên:</span> <code class="fw-bold text-dark"><%= payroll.employeeCode %></code></div>
+        </div>
+        <div class="col-sm-6">
+          <div><span class="text-muted small">Phòng ban:</span> <strong><%= payroll.department %></strong></div>
+          <div><span class="text-muted small">Trạng thái:</span> 
+            <% if (payroll.status === 'paid') { %>
+              <span class="badge bg-success">Đã Thanh Toán</span>
+            <% } else { %>
+              <span class="badge bg-warning text-dark">Bản Nháp Chờ Chi Trả</span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng kê chi tiết thu nhập -->
+      <table class="table table-bordered mb-4">
+        <thead class="table-light">
+          <tr>
+            <th>Khoản Mục Thu Nhập & Khấu Trừ</th>
+            <th class="text-center" style="width: 140px;">Số Lượng / Tỷ Lệ</th>
+            <th class="text-end" style="width: 180px;">Số Tiền (VNĐ)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lương cơ bản theo hợp đồng</strong></td>
+            <td class="text-center">100%</td>
+            <td class="text-end"><%= payroll.baseSalary.toLocaleString('vi-VN') %> đ</td>
+          </tr>
+          <tr>
+            <td>Ngày công thực tế trong tháng</td>
+            <td class="text-center"><%= payroll.actualDays %> / <%= payroll.standardDays %> ngày</td>
+            <td class="text-end"><%= Math.round((payroll.baseSalary / payroll.standardDays) * payroll.actualDays).toLocaleString('vi-VN') %> đ</td>
+          </tr>
+          <tr>
+            <td>Phụ cấp ăn trưa, đi lại, điện thoại</td>
+            <td class="text-center">Cố định</td>
+            <td class="text-end text-success">+<%= payroll.allowance.toLocaleString('vi-VN') %> đ</td>
+          </tr>
+          <tr>
+            <td>Trừ bảo hiểm bắt buộc (BHXH, BHYT, BHTN)</td>
+            <td class="text-center text-danger">10.5%</td>
+            <td class="text-end text-danger">-<%= payroll.insuranceDeduction.toLocaleString('vi-VN') %> đ</td>
+          </tr>
+          <tr class="table-primary" style="font-size: 1.15rem;">
+            <td colspan="2" class="fw-bold text-uppercase">THỰC LĨNH CHUYỂN KHOẢN (NET)</td>
+            <td class="text-end fw-bold text-primary"><%= payroll.netSalary.toLocaleString('vi-VN') %> đ</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Ký tên -->
+      <div class="row text-center mt-5 pt-3">
+        <div class="col-6">
+          <p class="fw-bold mb-5">Người Lập Phiếu<br><small class="text-muted fw-normal">(Kế toán trưởng / HR)</small></p>
+          <p class="text-muted small">Nguyễn Tấn Nhã</p>
+        </div>
+        <div class="col-6">
+          <p class="fw-bold mb-5">Người Nhận Lương<br><small class="text-muted fw-normal">(Ký và ghi rõ họ tên)</small></p>
+          <p class="text-muted small"><%= payroll.employeeName %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

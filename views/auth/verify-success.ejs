@@ -1,0 +1,38 @@
+<div class="row justify-content-center mt-5">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow p-4 text-center border-0">
+      <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 75px; height: 75px;">
+        <i class="bi bi-patch-check-fill fs-1"></i>
+      </div>
+      <h3 class="fw-bold text-success">Kích Hoạt Tài Khoản Thành Công!</h3>
+      <p class="text-muted mt-2">
+        Chúc mừng <strong><%= typeof username !== 'undefined' ? username : 'bạn' %></strong>! Địa chỉ email của bạn đã được xác minh thành công. Hệ thống đã tự động xác thực và cấp quyền truy cập.
+      </p>
+
+      <% if (typeof token !== 'undefined' && token) { %>
+        <div class="bg-light p-3 rounded text-start my-3 border">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold text-muted"><i class="bi bi-key-fill text-warning me-1"></i>Mã JWT Token / API Key Của Bạn:</span>
+            <button class="btn btn-sm btn-outline-secondary py-0" onclick="copyToken()">Sao chép</button>
+          </div>
+          <input type="text" id="tokenInput" class="form-control form-control-sm font-monospace bg-white" value="<%= token %>" readonly>
+        </div>
+      <% } %>
+
+      <div class="mt-4 d-grid gap-2">
+        <a href="/dashboard" class="btn btn-primary btn-lg fw-bold shadow-sm py-2 rounded-pill">
+          <i class="bi bi-speedometer2 me-1"></i> 👉 Truy Cập Bảng Điều Khiển Quản Trị HR
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function copyToken() {
+    const input = document.getElementById('tokenInput');
+    input.select();
+    document.execCommand('copy');
+    alert('Đã sao chép JWT Token vào clipboard!');
+  }
+</script>

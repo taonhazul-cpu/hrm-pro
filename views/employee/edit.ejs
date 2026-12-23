@@ -1,0 +1,190 @@
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-pencil-square text-primary me-2"></i>Chỉnh Sửa Hồ Sơ Nhân Viên</h3>
+        <p class="text-muted small mb-0">Cập nhật thông tin lý lịch, phòng ban hoặc chế độ lương cho nhân sự</p>
+      </div>
+      <a href="/employees/view/<%= employee._id %>" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Quay Lại
+      </a>
+    </div>
+
+    <div class="card shadow-sm border-0 p-4">
+      <form action="/employees/edit/<%= employee._id %>" method="POST" enctype="multipart/form-data">
+        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">1. Thông Tin Định Danh & Cá Nhân</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Mã Nhân Viên</label>
+            <input type="text" class="form-control font-monospace fw-bold bg-light" name="employeeCode" value="<%= employee.employeeCode %>" readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Họ & Tên Đệm <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="lastName" value="<%= employee.lastName %>" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Tên Gọi <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="firstName" value="<%= employee.firstName %>" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Giới Tính</label>
+            <select class="form-select" name="gender">
+              <option value="Nam" <%= employee.gender === 'Nam' ? 'selected' : '' %>>Nam</option>
+              <option value="Nữ" <%= employee.gender === 'Nữ' ? 'selected' : '' %>>Nữ</option>
+              <option value="Khác" <%= employee.gender === 'Khác' ? 'selected' : '' %>>Khác</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Số Điện Thoại <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control" name="tel" value="<%= employee.tel %>" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Email Công Ty <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" name="email" value="<%= employee.email %>" required>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Địa Chỉ Thường Trú</label>
+            <input type="text" class="form-control" name="address" value="<%= employee.address || '' %>">
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">2. Thông Tin Công Việc & Phòng Ban</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Phòng Ban Trực Thuộc <span class="text-danger">*</span></label>
+            <select class="form-select" name="department" required>
+              <% if (departments && departments.length > 0) { %>
+                <% departments.forEach(d => { %>
+                  <option value="<%= d.deptName %>" <%= employee.department === d.deptName ? 'selected' : '' %>><%= d.deptName %></option>
+                <% }) %>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Chức Vụ / Vị Trí <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="position" value="<%= employee.position %>" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Loại Hợp Đồng</label>
+            <select class="form-select" name="contractType">
+              <option value="Toàn thời gian" <%= employee.contractType === 'Toàn thời gian' ? 'selected' : '' %>>Toàn thời gian</option>
+              <option value="Thử việc" <%= employee.contractType === 'Thử việc' ? 'selected' : '' %>>Thử việc</option>
+              <option value="Hợp đồng 1 năm" <%= employee.contractType === 'Hợp đồng 1 năm' ? 'selected' : '' %>>Hợp đồng 1 năm</option>
+              <option value="Hợp đồng 3 năm" <%= employee.contractType === 'Hợp đồng 3 năm' ? 'selected' : '' %>>Hợp đồng 3 năm</option>
+              <option value="Bán thời gian" <%= employee.contractType === 'Bán thời gian' ? 'selected' : '' %>>Bán thời gian</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Trạng Thái Làm Việc</label>
+            <select class="form-select" name="status">
+              <option value="active" <%= employee.status === 'active' ? 'selected' : '' %>>Chính thức (Active)</option>
+              <option value="probation" <%= employee.status === 'probation' ? 'selected' : '' %>>Thử việc (Probation)</option>
+              <option value="on_leave" <%= employee.status === 'on_leave' ? 'selected' : '' %>>Nghỉ phép (On Leave)</option>
+              <option value="resigned" <%= employee.status === 'resigned' ? 'selected' : '' %>>Đã thôi việc (Resigned)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Thay Đổi Ảnh Đại Diện</label>
+            <input type="file" class="form-control" name="avatar" accept="image/*">
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">3. Lương Bổng & Tài Khoản Ngân Hàng</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Lương Cơ Bản (VNĐ) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control font-monospace" name="baseSalary" value="<%= employee.baseSalary %>" step="500000" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Phụ Cấp Hàng Tháng</label>
+            <input type="number" class="form-control font-monospace" name="allowance" value="<%= employee.allowance %>" step="100000">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">Ngân Hàng</label>
+            <input type="text" class="form-control" name="bankName" value="<%= employee.bankName || 'Vietcombank' %>">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">Số Tài Khoản</label>
+            <input type="text" class="form-control font-monospace" name="bankAccount" value="<%= employee.bankAccount || '' %>">
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-success border-bottom pb-2" id="passwordSection">
+          <i class="bi bi-shield-lock me-2"></i>4. Cấp / Đổi Mật Khẩu Đăng Nhập Hệ Thống
+        </h5>
+        <div class="bg-light p-3 rounded-3 mb-4 border">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <% if (typeof linkedUser !== 'undefined' && linkedUser) { %>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                  <i class="bi bi-check-circle-fill me-1"></i>Đã có tài khoản: <strong><%= linkedUser.username %></strong> (<%= linkedUser.email %>)
+                </span>
+              <% } else { %>
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>Nhân viên này chưa có tài khoản đăng nhập
+                </span>
+              <% } %>
+            </div>
+            <small class="text-muted">Để trống mật khẩu nếu giữ nguyên</small>
+          </div>
+
+          <% 
+            const curRole = (typeof linkedUser !== 'undefined' && linkedUser) ? linkedUser.role : 'employee'; 
+            const isCurrentAdmin = Boolean(locals.currentUser && locals.currentUser.role === 'admin');
+            const isTargetAdmin = (curRole === 'admin');
+          %>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Tên Đăng Nhập</label>
+              <input type="text" class="form-control" name="username" value="<%= (typeof linkedUser !== 'undefined' && linkedUser) ? linkedUser.username : '' %>" placeholder="Tự sinh từ email nếu chưa có" <%= (!isCurrentAdmin && isTargetAdmin) ? 'readonly' : '' %>>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mật Khẩu Mới Cấp / Reset</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-key text-muted"></i></span>
+                <input type="password" class="form-control" name="password" placeholder="<%= (!isCurrentAdmin && isTargetAdmin) ? 'Không thể đổi mật khẩu tài khoản Admin' : 'Nhập để đổi mật khẩu (>= 6 ký tự)' %>" minlength="6" <%= (!isCurrentAdmin && isTargetAdmin) ? 'disabled' : '' %>>
+              </div>
+              <div class="form-text small">
+                <% if (!isCurrentAdmin && isTargetAdmin) { %>
+                  <span class="text-danger small"><i class="bi bi-lock-fill me-1"></i>Tài khoản Admin: HR không có quyền can thiệp mật khẩu.</span>
+                <% } else { %>
+                  Điền mật khẩu mới nếu muốn cấp hoặc reset cho nhân viên.
+                <% } %>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Vai Trò Phân Quyền</label>
+              <select class="form-select" name="accountRole" <%= (!isCurrentAdmin && isTargetAdmin) ? 'disabled' : '' %>>
+                <option value="employee" <%= curRole === 'employee' ? 'selected' : '' %>>1. Nhân Viên (Cổng Portal)</option>
+                <option value="hr" <%= (curRole === 'hr' || curRole === 'manager') ? 'selected' : '' %>>2. Quản Lý Nhân Sự (HR / Manager)</option>
+                <% if (isCurrentAdmin) { %>
+                  <option value="admin" <%= curRole === 'admin' ? 'selected' : '' %>>3. Admin Quản Trị Web</option>
+                <% } else if (isTargetAdmin) { %>
+                  <option value="admin" selected>3. Admin Quản Trị Web (Cố định - Không thể thay đổi)</option>
+                <% } %>
+              </select>
+              <% if (!isCurrentAdmin && isTargetAdmin) { %>
+                <input type="hidden" name="accountRole" value="admin">
+              <% } %>
+              <div class="form-text small">Phân quyền đăng nhập tương ứng các giao diện menu.</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="/employees/view/<%= employee._id %>" class="btn btn-secondary px-4">Hủy Bỏ</a>
+          <button type="submit" class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-save me-1"></i> Cập Nhật Hồ Sơ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

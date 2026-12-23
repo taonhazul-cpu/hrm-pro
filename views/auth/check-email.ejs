@@ -1,0 +1,45 @@
+<div class="row justify-content-center mt-4">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm p-4 text-center border-0 rounded-4">
+      <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 70px; height: 70px;">
+        <i class="bi bi-envelope-check-fill fs-1"></i>
+      </div>
+      
+      <h3 class="fw-bold text-dark">Kiểm Tra Hộp Thư Email</h3>
+      <p class="text-muted mt-2">
+        Hệ thống đã gửi liên kết kích hoạt bảo mật tới hộp thư Quản Lý HR:<br>
+        <span class="badge bg-light text-primary border fs-6 mt-1 px-3 py-2"><%= email %></span>
+      </p>
+
+      <div class="my-3 py-2">
+        <% if (typeof verifyUrl !== 'undefined' && verifyUrl) { %>
+          <div class="mb-3">
+            <a href="<%= verifyUrl %>" class="btn btn-success btn-lg shadow-sm py-2 px-4 rounded-pill fw-semibold w-100">
+              <i class="bi bi-check-circle-fill me-2"></i> Bấm Kích Hoạt Tài Khoản Ngay (1 Chạm)
+            </a>
+          </div>
+        <% } %>
+
+        <% if (typeof previewUrl !== 'undefined' && previewUrl) { %>
+          <a href="<%= previewUrl %>" target="_blank" class="btn btn-outline-primary py-2 px-4 rounded-pill w-100">
+            <i class="bi bi-envelope-open me-2"></i> Xem Thư Kích Hoạt (Hộp Thư Ethereal)
+          </a>
+        <% } else { %>
+          <a href="https://mail.google.com" target="_blank" class="btn btn-outline-primary py-2 px-4 rounded-pill w-100">
+            <i class="bi bi-google me-2"></i> Mở Hộp Thư Gmail Của Bạn
+          </a>
+        <% } %>
+        <p class="text-muted small mt-2">Vui lòng nhấn vào liên kết xác nhận để hoàn tất kích hoạt tài khoản Quản Lý HR.</p>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-2">
+        <a href="/register" class="text-muted small text-decoration-none">
+          <i class="bi bi-arrow-left me-1"></i> Đăng ký lại
+        </a>
+        <a href="/login" class="btn btn-sm btn-outline-secondary rounded-pill">
+          Về trang Đăng Nhập
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

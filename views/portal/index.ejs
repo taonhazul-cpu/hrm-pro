@@ -1,0 +1,664 @@
+<div class="container-fluid px-0">
+
+  <!-- 1. HERO PROFILE BANNER (Glassmorphism + Gradient) -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white;">
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-auto">
+          <% if (employee.avatar) { %>
+            <img src="<%= employee.avatar %>" alt="<%= employee.fullName %>" class="rounded-circle border border-4 border-white shadow" style="width: 105px; height: 105px; object-fit: cover;">
+          <% } else { %>
+            <div class="rounded-circle border border-4 border-white shadow bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-1" style="width: 105px; height: 105px;">
+              <%= employee.firstName.charAt(0) %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="col-md">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h2 class="fw-bold mb-0 text-white"><%= employee.lastName %> <%= employee.firstName %></h2>
+            <span class="badge bg-primary px-3 py-2 fs-6 rounded-pill"><%= employee.employeeCode %></span>
+            <% if (employee.status === 'active') { %>
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>Đang Làm Việc</span>
+            <% } else if (employee.status === 'probation') { %>
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill">Thử Việc</span>
+            <% } else { %>
+              <span class="badge bg-secondary px-3 py-2 rounded-pill"><%= employee.status %></span>
+            <% } %>
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3 ms-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#editMyProfileModal">
+              <i class="bi bi-pencil-square me-1"></i> Chỉnh Sửa Thông Tin
+            </button>
+          </div>
+
+          <p class="mb-2 text-white-50 fs-6">
+            <i class="bi bi-briefcase me-1 text-info"></i> <%= employee.position %> &nbsp;|&nbsp; 
+            <i class="bi bi-diagram-3 me-1 text-warning"></i> <%= employee.department %> &nbsp;|&nbsp;
+            <i class="bi bi-file-earmark-text me-1 text-success"></i> <%= employee.contractType %>
+          </p>
+
+          <div class="d-flex flex-wrap gap-4 text-white-50 small mt-3">
+            <div><i class="bi bi-envelope me-1 text-white"></i> <%= employee.email %></div>
+            <div><i class="bi bi-telephone me-1 text-white"></i> <%= employee.tel %></div>
+            <div><i class="bi bi-calendar-check me-1 text-white"></i> Vào làm: <%= new Date(employee.joinDate).toLocaleDateString('vi-VN') %></div>
+            <% if (employee.bankAccount) { %>
+              <div><i class="bi bi-bank me-1 text-white"></i> <%= employee.bankName %>: <span class="text-white font-monospace"><%= employee.bankAccount %></span></div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Đồng hồ thời gian thực & Check-in / Check-out Nhanh -->
+        <div class="col-lg-4 text-lg-end">
+          <div class="bg-white bg-opacity-10 backdrop-blur rounded-4 p-3 text-center text-lg-end border border-white border-opacity-10">
+            <small class="text-white-50 text-uppercase fw-semibold" style="letter-spacing: 0.5px;">Hôm Nay: <%= new Date().toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' }) %></small>
+            <div class="display-6 fw-bold text-warning font-monospace my-1" id="digitalClock">--:--:--</div>
+            
+            <div class="mt-3 d-flex flex-wrap gap-2 justify-content-center justify-content-lg-end">
+              <% if (!todayAttendance) { %>
+                <form action="/portal/check-in" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-success fw-bold px-4 py-2 shadow rounded-pill">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Check-in Vào Ca
+                  </button>
+                </form>
+              <% } else if (todayAttendance && !todayAttendance.checkOut) { %>
+                <div class="d-inline-flex align-items-center me-2 text-white-50 small">
+                  <i class="bi bi-check-circle-fill text-success me-1"></i> Vào: <strong class="text-white ms-1"><%= todayAttendance.checkIn ? (typeof todayAttendance.checkIn === 'string' ? todayAttendance.checkIn : new Date(todayAttendance.checkIn).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) : '--:--' %></strong>
+                </div>
+                <form action="/portal/check-out" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-warning text-dark fw-bold px-4 py-2 shadow rounded-pill">
+                    <i class="bi bi-box-arrow-right me-1"></i> Check-out Ra Ca
+                  </button>
+                </form>
+              <% } else { %>
+                <div class="badge bg-success bg-opacity-25 text-white border border-success p-2 px-3 rounded-pill">
+                  <i class="bi bi-check2-all me-1"></i> Đã hoàn thành (<%= todayAttendance.checkIn ? (typeof todayAttendance.checkIn === 'string' ? todayAttendance.checkIn : new Date(todayAttendance.checkIn).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) : '' %> - <%= todayAttendance.checkOut ? (typeof todayAttendance.checkOut === 'string' ? todayAttendance.checkOut : new Date(todayAttendance.checkOut).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) : '' %> | <%= todayAttendance.workHours %>h)
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. THẺ CHỈ SỐ CÁ NHÂN (4 STATS CARDS) -->
+  <div class="row g-3 mb-4">
+    <!-- Ngày công tháng này -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3" style="border-left: 4px solid #4361ee !important;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold">NGÀY CÔNG THÁNG NÀY</span>
+          <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-2">
+            <i class="bi bi-calendar-check fs-5"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2">
+          <h2 class="fw-bold mb-0 text-primary"><%= stats.daysWorked %></h2>
+          <span class="text-muted small">/ <%= stats.standardDays %> ngày chuẩn</span>
+        </div>
+        <div class="mt-2 text-muted small">
+          <i class="bi bi-clock text-info me-1"></i> Tổng tích lũy: <strong><%= stats.totalHoursWorked %></strong> giờ làm
+        </div>
+      </div>
+    </div>
+
+    <!-- Tỷ lệ đúng giờ -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3" style="border-left: 4px solid #10b981 !important;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold">ĐI LÀM ĐÚNG GIỜ</span>
+          <div class="bg-success bg-opacity-10 text-success rounded-3 p-2">
+            <i class="bi bi-shield-check fs-5"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2">
+          <h2 class="fw-bold mb-0 text-success"><%= stats.onTimeCount %></h2>
+          <span class="text-muted small">lượt đúng giờ</span>
+        </div>
+        <div class="mt-2 text-muted small">
+          <% if (stats.lateCount > 0) { %>
+            <span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Đi trễ: <%= stats.lateCount %> lần</span>
+          <% } else { %>
+            <span class="text-success fw-semibold"><i class="bi bi-check-all me-1"></i>Tuyệt đối không đi trễ</span>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phép năm còn lại -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3" style="border-left: 4px solid #f59e0b !important;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold">QUỸ NGHỈ PHÉP</span>
+          <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-2">
+            <i class="bi bi-sun fs-5"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2">
+          <h2 class="fw-bold mb-0 text-warning"><%= stats.remainingLeaves %></h2>
+          <span class="text-muted small">ngày phép còn lại</span>
+        </div>
+        <div class="mt-2 text-muted small">
+          Đã nghỉ: <strong><%= stats.approvedLeaveDays %></strong> ngày | Chờ duyệt: <strong class="text-warning"><%= stats.pendingLeaves %></strong> đơn
+        </div>
+      </div>
+    </div>
+
+    <!-- Lương dự kiến -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm rounded-4 h-100 p-3" style="border-left: 4px solid #8b5cf6 !important;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-muted small fw-semibold">LƯƠNG THỰC NHẬN GẦN NHẤT</span>
+          <div class="bg-purple bg-opacity-10 text-purple rounded-3 p-2" style="background-color: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+            <i class="bi bi-cash-stack fs-5"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-1">
+          <h2 class="fw-bold mb-0 text-dark"><%= Number(stats.latestSalary).toLocaleString('vi-VN') %></h2>
+          <span class="text-muted small">VNĐ</span>
+        </div>
+        <div class="mt-2 text-muted small">
+          Lương cứng: <%= Number(employee.baseSalary).toLocaleString('vi-VN') %>đ + Phụ cấp
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. GIAO DIỆN PHÂN TAB NỘI DUNG (TABBED CONTENT) -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-white border-bottom p-3">
+      <ul class="nav nav-pills card-header-pills gap-2" id="portalTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active fw-semibold px-3 py-2 rounded-pill" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#tab-attendance" type="button" role="tab">
+            <i class="bi bi-clock-history me-1"></i> Nhật Ký Điểm Danh
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-semibold px-3 py-2 rounded-pill" id="leave-tab" data-bs-toggle="tab" data-bs-target="#tab-leave" type="button" role="tab">
+            <i class="bi bi-calendar2-range me-1"></i> Nghỉ Phép & Tạo Đơn
+            <% if (stats.pendingLeaves > 0) { %>
+              <span class="badge bg-warning text-dark ms-1"><%= stats.pendingLeaves %></span>
+            <% } %>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-semibold px-3 py-2 rounded-pill" id="payroll-tab" data-bs-toggle="tab" data-bs-target="#tab-payroll" type="button" role="tab">
+            <i class="bi bi-receipt me-1"></i> Phiếu Lương Cá Nhân
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link fw-semibold px-3 py-2 rounded-pill" id="team-tab" data-bs-toggle="tab" data-bs-target="#tab-team" type="button" role="tab">
+            <i class="bi bi-people me-1"></i> Phòng Ban & Đồng Nghiệp (<%= colleagues.length %>)
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card-body p-4">
+      <div class="tab-content" id="portalTabsContent">
+
+        <!-- TAB 1: NHẬT KÝ ĐIỂM DANH -->
+        <div class="tab-pane fade show active" id="tab-attendance" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="bi bi-calendar3 text-primary me-2"></i>Lịch Sử Chấm Công Tháng <%= stats.currentMonth %></h5>
+              <p class="text-muted small mb-0">Hệ thống tự động ghi nhận thời gian khi bạn nhấn Check-in / Check-out</p>
+            </div>
+            <div>
+              <span class="badge bg-light text-dark border px-3 py-2">
+                <i class="bi bi-info-circle me-1 text-primary"></i> Quy chuẩn: Vào trước 08:30 sáng
+              </span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Ngày Làm Việc</th>
+                  <th>Giờ Check-In</th>
+                  <th>Giờ Check-Out</th>
+                  <th>Số Giờ Làm</th>
+                  <th>Trạng Thái</th>
+                  <th>Ghi Chú</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (monthlyAttendances.length === 0) { %>
+                  <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">Chưa có bản ghi điểm danh nào trong tháng này. Hãy bấm <strong>Check-in Vào Ca</strong> ở trên!</td>
+                  </tr>
+                <% } else { %>
+                  <% monthlyAttendances.forEach(att => { %>
+                    <tr>
+                      <td class="fw-semibold">
+                        <i class="bi bi-calendar-event text-secondary me-1"></i>
+                        <%= new Date(att.date).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) %>
+                      </td>
+                      <td>
+                        <span class="font-monospace text-dark fw-bold">
+                          <%= att.checkIn ? (typeof att.checkIn === 'string' ? att.checkIn : new Date(att.checkIn).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })) : '—' %>
+                        </span>
+                      </td>
+                      <td>
+                        <% if (att.checkOut) { %>
+                          <span class="font-monospace text-dark fw-bold">
+                            <%= typeof att.checkOut === 'string' ? att.checkOut : new Date(att.checkOut).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) %>
+                          </span>
+                        <% } else { %>
+                          <span class="text-muted fst-italic">Chưa Check-out</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <% if (att.workHours > 0) { %>
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><%= att.workHours %> giờ</span>
+                        <% } else { %>
+                          <span class="badge bg-light text-muted border">Đang trong ca</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <% if (att.status === 'on_time') { %>
+                          <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2 me-1"></i>Đúng giờ</span>
+                        <% } else if (att.status === 'late') { %>
+                          <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-clock-history me-1"></i>Đi trễ</span>
+                        <% } else { %>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Vắng</span>
+                        <% } %>
+                      </td>
+                      <td class="text-muted small"><%= att.note || '—' %></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: NGHỈ PHÉP & TẠO ĐƠN -->
+        <div class="tab-pane fade" id="tab-leave" role="tabpanel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="bi bi-calendar2-heart text-danger me-2"></i>Đơn Xin Nghỉ Phép Của Bạn</h5>
+              <p class="text-muted small mb-0">Theo dõi trạng thái phê duyệt từ Quản lý & HR</p>
+            </div>
+            <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#newLeaveModal">
+              <i class="bi bi-plus-circle me-1"></i> Tạo Đơn Nghỉ Phép Mới
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Loại Nghỉ Phép</th>
+                  <th>Từ Ngày</th>
+                  <th>Đến Ngày</th>
+                  <th>Số Ngày</th>
+                  <th>Lý Do Xin Nghỉ</th>
+                  <th>Trạng Thái</th>
+                  <th>Ghi Chú Phê Duyệt</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (leaveRequests.length === 0) { %>
+                  <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">Bạn chưa gửi đơn nghỉ phép nào. Bấm <strong>Tạo Đơn Nghỉ Phép Mới</strong> nếu có nhu cầu nghỉ!</td>
+                  </tr>
+                <% } else { %>
+                  <% leaveRequests.forEach(leave => { %>
+                    <tr>
+                      <td class="fw-bold text-primary">
+                        <i class="bi bi-bookmark-fill me-1"></i><%= leave.leaveType %>
+                      </td>
+                      <td><%= new Date(leave.startDate).toLocaleDateString('vi-VN') %></td>
+                      <td><%= new Date(leave.endDate).toLocaleDateString('vi-VN') %></td>
+                      <td><span class="badge bg-light text-dark border"><%= leave.totalDays %> ngày</span></td>
+                      <td class="small text-truncate" style="max-width: 250px;"><%= leave.reason %></td>
+                      <td>
+                        <% if (leave.status === 'pending') { %>
+                          <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-hourglass-split me-1"></i>Đang chờ duyệt</span>
+                        <% } else if (leave.status === 'approved') { %>
+                          <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Đã phê duyệt</span>
+                        <% } else { %>
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Bị từ chối</span>
+                        <% } %>
+                      </td>
+                      <td class="text-muted small"><%= leave.approverNote || 'Chưa có phản hồi' %></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: PHIẾU LƯƠNG CÁ NHÂN -->
+        <div class="tab-pane fade" id="tab-payroll" role="tabpanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="bi bi-cash-coin text-success me-2"></i>Lịch Sử Bảng Lương & Phiếu Lương</h5>
+              <p class="text-muted small mb-0">Hệ thống tính lương minh bạch dựa trên số công thực tế và phụ cấp</p>
+            </div>
+            <div class="text-muted small">
+              Lương cơ bản hợp đồng: <strong class="text-primary"><%= Number(employee.baseSalary).toLocaleString('vi-VN') %> VNĐ</strong>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Kỳ Lương (Tháng)</th>
+                  <th>Công Thực Tế</th>
+                  <th>Lương Cơ Bản</th>
+                  <th>Phụ Cấp</th>
+                  <th>Khấu Trừ Bảo Hiểm</th>
+                  <th>Thực Lĩnh (Net)</th>
+                  <th>Trạng Thái</th>
+                  <th class="text-end">Phiếu Lương</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (payrolls.length === 0) { %>
+                  <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">Chưa có kỳ lương nào được kết xuất cho hồ sơ của bạn.</td>
+                  </tr>
+                <% } else { %>
+                  <% payrolls.forEach(p => { %>
+                    <tr>
+                      <td class="fw-bold font-monospace text-primary">Tháng <%= p.month %></td>
+                      <td><span class="badge bg-light text-dark border"><%= p.actualDays %> / <%= p.standardDays %> công</span></td>
+                      <td><%= Number(p.baseSalary).toLocaleString('vi-VN') %>đ</td>
+                      <td class="text-success">+<%= Number(p.allowance).toLocaleString('vi-VN') %>đ</td>
+                      <td class="text-danger">-<%= Number(p.insuranceDeduction).toLocaleString('vi-VN') %>đ</td>
+                      <td class="fw-bold text-dark fs-6"><%= Number(p.netSalary).toLocaleString('vi-VN') %> VNĐ</td>
+                      <td>
+                        <% if (p.status === 'paid') { %>
+                          <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2-circle me-1"></i>Đã thanh toán</span>
+                        <% } else { %>
+                          <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-clock me-1"></i>Chờ chi trả</span>
+                        <% } %>
+                      </td>
+                      <td class="text-end">
+                        <a href="/payroll/view/<%= p._id %>" class="btn btn-sm btn-outline-primary rounded-pill px-3" target="_blank">
+                          <i class="bi bi-printer me-1"></i> In Phiếu Lương
+                        </a>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: PHÒNG BAN & ĐỒNG NGHIỆP -->
+        <div class="tab-pane fade" id="tab-team" role="tabpanel">
+          <div class="row g-4">
+            <!-- Thẻ Thông tin Phòng ban -->
+            <div class="col-lg-4">
+              <div class="card border-0 bg-light rounded-4 p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <div class="bg-primary text-white rounded-3 p-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                    <i class="bi bi-building fs-4"></i>
+                  </div>
+                  <div>
+                    <h5 class="fw-bold mb-0 text-dark"><%= employee.department %></h5>
+                    <small class="text-muted"><%= departmentInfo ? departmentInfo.deptCode : 'PB_PRO' %></small>
+                  </div>
+                </div>
+
+                <p class="text-muted small mb-3"><%= departmentInfo ? departmentInfo.description : 'Phòng ban trực thuộc hệ thống công ty.' %></p>
+
+                <hr class="my-2">
+
+                <div class="small text-muted py-2">
+                  <div class="mb-2"><i class="bi bi-person-badge text-primary me-2"></i>Trưởng phòng: <strong><%= departmentInfo ? departmentInfo.managerName : 'Chưa cập nhật' %></strong></div>
+                  <div class="mb-2"><i class="bi bi-geo-alt text-danger me-2"></i>Vị trí văn phòng: <strong><%= departmentInfo ? departmentInfo.location : 'Tầng 4' %></strong></div>
+                  <div><i class="bi bi-people text-success me-2"></i>Quy mô: <strong><%= colleagues.length + 1 %> thành viên</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danh sách Đồng nghiệp trong phòng -->
+            <div class="col-lg-8">
+              <h5 class="fw-bold mb-3"><i class="bi bi-people-fill text-primary me-2"></i>Đồng Nghiệp Cùng Phòng Ban (<%= colleagues.length %>)</h5>
+              
+              <div class="row g-3">
+                <% if (colleagues.length === 0) { %>
+                  <div class="col-12 text-muted py-3">Bạn là thành viên duy nhất trong phòng ban hiện tại.</div>
+                <% } else { %>
+                  <% colleagues.forEach(col => { %>
+                    <div class="col-md-6">
+                      <div class="card border shadow-sm rounded-3 p-3 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                          <% if (col.avatar) { %>
+                            <img src="<%= col.avatar %>" alt="<%= col.firstName %>" class="rounded-circle" style="width: 48px; height: 48px; object-fit: cover;">
+                          <% } else { %>
+                            <div class="rounded-circle bg-light text-primary border fw-bold d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                              <%= col.firstName.charAt(0) %>
+                            </div>
+                          <% } %>
+
+                          <div class="flex-grow-1 min-w-0">
+                            <div class="d-flex align-items-center justify-content-between">
+                              <h6 class="fw-bold mb-0 text-truncate"><%= col.lastName %> <%= col.firstName %></h6>
+                              <span class="badge bg-light text-dark font-monospace small"><%= col.employeeCode %></span>
+                            </div>
+                            <small class="text-muted d-block text-truncate"><%= col.position %></small>
+                            <div class="small mt-1 text-muted text-truncate">
+                              <i class="bi bi-envelope me-1"></i><%= col.email %>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% }) %>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 4. MODAL TẠO ĐƠN NGHỈ PHÉP MỚI -->
+<div class="modal fade" id="newLeaveModal" tabindex="-1" aria-labelledby="newLeaveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+        <h5 class="modal-title fw-bold" id="newLeaveModalLabel"><i class="bi bi-calendar2-plus me-2"></i>Tạo Đơn Xin Nghỉ Phép</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-toggle="modal"></button>
+      </div>
+      <form action="/portal/leave" method="POST">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Loại hình nghỉ phép</label>
+            <select class="form-select" name="leaveType" required>
+              <option value="Phép năm">Phép năm (Nghỉ có lương - còn <%= stats.remainingLeaves %> ngày)</option>
+              <option value="Nghỉ ốm">Nghỉ ốm / Khám chữa bệnh</option>
+              <option value="Việc riêng">Việc riêng / Không hưởng lương</option>
+              <option value="Nghỉ thai sản / chế độ">Nghỉ thai sản / Chế độ đặc biệt</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold">Từ ngày</label>
+              <input type="date" class="form-control" name="startDate" required value="<%= new Date().toISOString().split('T')[0] %>">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Đến ngày</label>
+              <input type="date" class="form-control" name="endDate" required value="<%= new Date().toISOString().split('T')[0] %>">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Lý do xin nghỉ</label>
+            <textarea class="form-control" name="reason" rows="3" placeholder="Nhập chi tiết lý do và kế hoạch bàn giao công việc tạm thời..." required></textarea>
+          </div>
+
+          <div class="alert alert-info py-2 px-3 small mb-0 rounded-3">
+            <i class="bi bi-info-circle-fill me-1"></i> Đơn sẽ được gửi trực tiếp đến Trưởng phòng và Bộ phận Nhân sự để xét duyệt.
+          </div>
+        </div>
+        <div class="modal-footer bg-light rounded-bottom-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">Gửi Đơn Phê Duyệt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CẬP NHẬT HỒ SƠ THÔNG TIN CÁ NHÂN -->
+<div class="modal fade" id="editMyProfileModal" tabindex="-1" aria-labelledby="editMyProfileModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+        <h5 class="modal-title fw-bold" id="editMyProfileModalLabel">
+          <i class="bi bi-person-gear me-2"></i>Chỉnh Sửa Thông Tin Cá Nhân
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form action="/portal/profile" method="POST" enctype="multipart/form-data">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <!-- Họ & Tên Đệm -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Họ & Tên Đệm <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="lastName" value="<%= employee.lastName %>" required>
+            </div>
+            <!-- Tên Gọi -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Tên Gọi <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="firstName" value="<%= employee.firstName %>" required>
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Số Điện Thoại Liên Hệ <span class="text-danger">*</span></label>
+              <input type="tel" class="form-control" name="tel" value="<%= employee.tel %>" required>
+            </div>
+
+            <!-- Giới tính -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Giới Tính</label>
+              <select class="form-select" name="gender">
+                <option value="Nam" <%= employee.gender === 'Nam' ? 'selected' : '' %>>Nam</option>
+                <option value="Nữ" <%= employee.gender === 'Nữ' ? 'selected' : '' %>>Nữ</option>
+                <option value="Khác" <%= employee.gender === 'Khác' ? 'selected' : '' %>>Khác</option>
+              </select>
+            </div>
+
+            <!-- Ngày sinh -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Ngày Sinh</label>
+              <input type="date" class="form-control" name="birthDate" value="<%= employee.birthDate ? new Date(employee.birthDate).toISOString().split('T')[0] : '' %>">
+            </div>
+
+            <!-- Email (chỉ đọc) -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email Công Ty (Định danh)</label>
+              <input type="email" class="form-control bg-light" value="<%= employee.email %>" readonly>
+              <div class="form-text small">Email không thể thay đổi vì dùng để đăng nhập.</div>
+            </div>
+
+            <!-- Địa chỉ nơi ở -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Địa Chỉ Thường Trú / Nơi Ở Hiện Tại</label>
+              <input type="text" class="form-control" name="address" value="<%= employee.address || '' %>" placeholder="Số nhà, tên đường, quận/huyện, TP...">
+            </div>
+
+            <!-- Tài khoản ngân hàng nhận lương -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-bank me-1"></i>Ngân Hàng Nhận Lương</label>
+              <input type="text" class="form-control" name="bankName" value="<%= employee.bankName || 'Vietcombank' %>" placeholder="Vietcombank, MB Bank, Techcombank...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-credit-card me-1"></i>Số Tài Khoản Ngân Hàng</label>
+              <input type="text" class="form-control font-monospace" name="bankAccount" value="<%= employee.bankAccount || '' %>" placeholder="1029384756...">
+            </div>
+
+            <!-- Ảnh đại diện mới -->
+            <div class="col-12">
+              <label class="form-label fw-semibold"><i class="bi bi-camera me-1"></i>Đổi Ảnh Đại Diện (Avatar)</label>
+              <input type="file" class="form-control" name="avatar" accept="image/*" onchange="previewMyAvatar(event)">
+              <div class="mt-2 text-center" id="myAvatarPreviewContainer" style="display: none;">
+                <img id="myAvatarPreviewImg" src="#" alt="Preview" class="rounded-circle border border-2 border-primary shadow-sm" style="width: 80px; height: 80px; object-fit: cover;">
+                <small class="text-muted d-block mt-1">Ảnh đại diện mới xem trước</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light rounded-bottom-4 py-3">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold"><i class="bi bi-save me-1"></i> Lưu Thay Đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function previewMyAvatar(event) {
+    const input = event.target;
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('myAvatarPreviewImg').src = e.target.result;
+        document.getElementById('myAvatarPreviewContainer').style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+</script>
+
+<!-- SCRIPT ĐỒNG HỒ SỐ & TỰ ĐỘNG CHUYỂN TAB TỪ URL HASH -->
+<script>
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    const el = document.getElementById('digitalClock');
+    if (el) el.textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Kích hoạt tab dựa vào URL hash hoặc gọi trực tiếp từ thanh Menu Sidebar
+  function activatePortalTabByHash() {
+    let hash = window.location.hash;
+    if (!hash) return;
+    
+    // Chuẩn hóa hash
+    let target = hash;
+    if (hash === '#attendance' || hash === '#tab-attendance' || hash === '#attendance-tab') target = '#tab-attendance';
+    if (hash === '#leave' || hash === '#tab-leave' || hash === '#leave-tab') target = '#tab-leave';
+    if (hash === '#payroll' || hash === '#tab-payroll' || hash === '#payroll-tab') target = '#tab-payroll';
+    if (hash === '#team' || hash === '#tab-team' || hash === '#team-tab') target = '#tab-team';
+
+    const triggerEl = document.querySelector(`button[data-bs-target="${target}"]`) || document.querySelector(`button${target}`);
+    if (triggerEl) {
+      const tab = bootstrap.Tab.getOrCreateInstance(triggerEl);
+      tab.show();
+      // Cuộn nhẹ tới nội dung tab nếu cần
+      triggerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  window.switchPortalTab = function(target) {
+    window.location.hash = target;
+    activatePortalTabByHash();
+  };
+
+  document.addEventListener('DOMContentLoaded', activatePortalTabByHash);
+  window.addEventListener('hashchange', activatePortalTabByHash);
+</script>

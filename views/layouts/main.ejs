@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Quản Lý Nhân Sự' %> | HRM Pro System</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Custom HRM CSS -->
+  <link rel="stylesheet" href="/css/hrm-dashboard.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <% if (locals.currentUser) { %>
+    <!-- Layout Quản trị với Sidebar & Topbar -->
+    <%- include('../partials/sidebar') %>
+
+    <div class="hrm-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="p-4 flex-grow-1">
+        <%- include('../partials/messages') %>
+        <%- body %>
+      </main>
+
+      <%- include('../partials/footer') %>
+    </div>
+  <% } else { %>
+    <!-- Layout Công khai (Đăng nhập, Đăng ký, Lỗi 404/401) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm py-3">
+      <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+          <i class="bi bi-building-gear fs-4 me-2"></i>
+          <span>HRM <span class="text-warning">Pro</span></span>
+        </a>
+        <div class="ms-auto">
+          <a href="/login" class="btn btn-outline-light btn-sm me-2"><i class="bi bi-box-arrow-in-right me-1"></i> Đăng Nhập</a>
+          <a href="/register" class="btn btn-warning btn-sm text-dark fw-semibold"><i class="bi bi-person-plus me-1"></i> Đăng Ký</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="py-5 flex-grow-1">
+      <div class="container">
+        <%- include('../partials/messages') %>
+        <%- body %>
+      </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+  <% } %>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

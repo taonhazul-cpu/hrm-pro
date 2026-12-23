@@ -1,0 +1,977 @@
+<div class="container-fluid p-0">
+  <!-- Chat Container -->
+  <div class="chat-wrapper card border-0 shadow-sm overflow-hidden" style="height: calc(100vh - 145px); min-height: 600px; border-radius: 16px;">
+    <div class="row g-0 h-100">
+      
+      <!-- CỘT TRÁI: DANH SÁCH ĐỐI TÁC CHAT -->
+      <div class="col-12 col-md-4 col-lg-3 border-end bg-light d-flex flex-column h-100" id="chatContactsCol">
+        <!-- Tiêu đề & Ô tìm kiếm -->
+        <div class="p-3 bg-white border-bottom">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="fw-bold mb-0 text-dark d-flex align-items-center">
+              <i class="bi bi-chat-dots-fill text-primary me-2"></i>
+              <%= currentUser.role === 'admin' ? 'Hộp Thoại Quản Lý' : (currentUser.role === 'employee' ? 'Kênh Chat Nội Bộ' : 'Kênh Trao Đổi') %>
+            </h6>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1" style="font-size: 0.75rem;">
+              <%= partners.length %> đối tác
+            </span>
+          </div>
+          
+          <div class="input-group input-group-sm mb-2">
+            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+            <input type="text" id="contactSearchInput" class="form-control bg-light border-start-0" placeholder="Tìm kiếm theo tên / email...">
+          </div>
+
+          <!-- Bộ lọc danh mục đối tác -->
+          <div class="d-flex gap-1 flex-wrap" id="chatCategoryFilter">
+            <button class="btn btn-xs btn-primary text-white rounded-pill py-1 px-2" data-cat="all" onclick="filterChatCategory('all', this)" style="font-size: 0.82rem;">Tất cả</button>
+            <% if (currentUser.role === 'employee') { %>
+              <button class="btn btn-xs btn-outline-secondary rounded-pill py-1 px-2" data-cat="hr" onclick="filterChatCategory('hr', this)" style="font-size: 0.82rem;">Quản Lý HR</button>
+              <button class="btn btn-xs btn-outline-secondary rounded-pill py-1 px-2" data-cat="employee" onclick="filterChatCategory('employee', this)" style="font-size: 0.82rem;">Nhân Viên Cty</button>
+            <% } else if (currentUser.role === 'hr' || currentUser.role === 'manager') { %>
+              <button class="btn btn-xs btn-outline-secondary rounded-pill py-1 px-2" data-cat="employee" onclick="filterChatCategory('employee', this)" style="font-size: 0.82rem;">Nhân Viên Cty</button>
+              <button class="btn btn-xs btn-outline-secondary rounded-pill py-1 px-2" data-cat="admin" onclick="filterChatCategory('admin', this)" style="font-size: 0.82rem;">Admin Web</button>
+            <% } else if (currentUser.role === 'admin') { %>
+              <button class="btn btn-xs btn-outline-secondary rounded-pill py-1 px-2" data-cat="manager" onclick="filterChatCategory('manager', this)" style="font-size: 0.82rem;">HR Từng Cty</button>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Danh sách đối tác -->
+        <div class="flex-grow-1 overflow-y-auto" id="partnerList">
+          <% if (partners.length === 0) { %>
+            <div class="text-center py-5 text-muted px-3">
+              <i class="bi bi-people fs-1 text-secondary opacity-50 d-block mb-2"></i>
+              <div class="fw-medium small">Chưa có người dùng phù hợp</div>
+              <small class="text-muted">Không tìm thấy tài khoản quản trị hoặc quản lý nào khác.</small>
+            </div>
+          <% } else { %>
+            <% partners.forEach(partner => { 
+                const isActive = activePartner && activePartner._id.toString() === partner._id.toString();
+                const displayName = partner.employeeId?.fullName || partner.username;
+                const companyLabel = partner.companyName || partner.companyId?.companyName || partner.companyCode || (partner.role === 'admin' ? 'Ban Quản Trị Hệ Thống' : 'Doanh nghiệp');
+            %>
+              <a href="/chat?with=<%= partner._id %>" 
+                 class="list-group-item list-group-item-action p-3 border-bottom border-0 contact-item <%= isActive ? 'active-partner bg-white shadow-sm' : '' %>"
+                 data-id="<%= partner._id %>"
+                 data-category="<%= partner.category %>"
+                 data-name="<%= displayName.toLowerCase() %>"
+                 data-email="<%= partner.email.toLowerCase() %>"
+                 style="transition: all 0.2s ease; border-left: <%= isActive ? '4px solid #4361ee' : '4px solid transparent' %> !important;">
+                <div class="d-flex align-items-start">
+                  <!-- Avatar -->
+                  <div class="position-relative me-3 flex-shrink-0">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                         style="width: 44px; height: 44px; background: <%= partner.role === 'admin' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : (partner.category === 'hr' ? 'linear-gradient(135deg, #4361ee, #1e40af)' : 'linear-gradient(135deg, #0284c7, #0369a1)') %>; font-size: 1.1rem;">
+                      <%= displayName.charAt(0).toUpperCase() %>
+                    </div>
+                    <span class="position-absolute bottom-0 end-0 <%= partner.isOnline ? 'bg-success' : 'bg-secondary' %> border border-white rounded-circle user-status-dot" style="width: 11px; height: 11px;" title="<%= partner.isOnline ? 'Đang hoạt động (Online)' : 'Ngoại tuyến (Offline)' %>"></span>
+                  </div>
+
+                  <!-- Thông tin -->
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                      <h6 class="mb-0 text-truncate fw-semibold text-dark" style="font-size: 0.92rem;"><%= displayName %></h6>
+                      <small class="text-muted" style="font-size: 0.72rem;">
+                        <%= partner.lastMessageTime ? new Date(partner.lastMessageTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '' %>
+                      </small>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="text-truncate text-muted" style="font-size: 0.78rem; max-width: 170px;">
+                        <%= partner.lastMessage || (partner.role === 'admin' ? 'Kênh hỗ trợ trực tuyến' : 'Sẵn sàng trao đổi') %>
+                      </div>
+                      <% if (partner.unreadCount > 0 && !isActive) { %>
+                        <span class="badge bg-danger rounded-pill px-2 py-1 unread-badge" style="font-size: 0.7rem;">
+                          <%= partner.unreadCount %>
+                        </span>
+                      <% } %>
+                    </div>
+
+                    <!-- Kí hiệu Phòng ban & Vai trò -->
+                    <div class="mt-1 d-flex flex-wrap gap-1 align-items-center">
+                      <% if (partner.departmentBadge) { %>
+                        <span class="badge rounded-pill px-2 py-1" style="font-size: 0.68rem; background-color: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe;">
+                          <i class="bi bi-diagram-3-fill me-1"></i><%= partner.departmentBadge %>
+                        </span>
+                      <% } %>
+                      <span class="badge <%= partner.partnerRoleClass || (partner.role === 'admin' ? 'bg-warning-subtle text-warning border border-warning-subtle' : 'bg-primary-subtle text-primary border border-primary-subtle') %>" style="font-size: 0.65rem;">
+                        <%= partner.partnerRoleBadge || (partner.role === 'admin' ? 'Admin Web' : 'Quản Lý HR') %>
+                      </span>
+                      <small class="text-muted text-truncate" style="font-size: 0.68rem; max-width: 120px;">
+                        <i class="bi bi-building"></i> <%= companyLabel %>
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: KHUNG TRÒ CHUYỆN ACTIVE -->
+      <div class="col-12 col-md-8 col-lg-9 bg-white d-flex flex-column h-100 position-relative" id="chatMainPane">
+        <% if (!activePartner) { %>
+          <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted p-4">
+            <div class="p-4 rounded-circle bg-light mb-3">
+              <i class="bi bi-chat-square-quote fs-1 text-primary"></i>
+            </div>
+            <h5 class="fw-bold text-dark">Chưa chọn đối tác trò chuyện</h5>
+            <p class="small text-muted text-center" style="max-width: 400px;">
+              Hãy chọn một đối tác từ danh sách bên trái để bắt đầu cuộc trò chuyện.
+            </p>
+          </div>
+        <% } else { 
+            const activeName = activePartner.employeeId?.fullName || activePartner.username;
+            const activeCompany = activePartner.companyName || activePartner.companyId?.companyName || activePartner.companyCode || (activePartner.role === 'admin' ? 'Ban Quản Trị Hệ Thống' : 'Công ty');
+        %>
+          <!-- Header cuộc trò chuyện -->
+          <div class="p-3 border-bottom bg-white d-flex align-items-center justify-content-between shadow-xs">
+            <div class="d-flex align-items-center">
+              <button class="btn btn-sm btn-light d-md-none me-2" id="backToContactsBtn">
+                <i class="bi bi-arrow-left"></i>
+              </button>
+              
+              <div class="position-relative me-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                     style="width: 44px; height: 44px; background: <%= activePartner.role === 'admin' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : (activePartner.category === 'hr' ? 'linear-gradient(135deg, #4361ee, #1e40af)' : 'linear-gradient(135deg, #0284c7, #0369a1)') %>; font-size: 1.1rem;">
+                  <%= activeName.charAt(0).toUpperCase() %>
+                </div>
+                <span class="position-absolute bottom-0 end-0 <%= activePartner.isOnline ? 'bg-success' : 'bg-secondary' %> border border-white rounded-circle active-status-dot" style="width: 12px; height: 12px;" title="<%= activePartner.isOnline ? 'Đang hoạt động (Online)' : 'Ngoại tuyến (Offline)' %>"></span>
+              </div>
+
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <h6 class="mb-0 fw-bold text-dark"><%= activeName %></h6>
+                  <% if (activePartner.departmentBadge) { %>
+                    <span class="badge rounded-pill px-2 py-1 shadow-xs" style="font-size: 0.72rem; background-color: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe;">
+                      <i class="bi bi-diagram-3-fill me-1"></i><%= activePartner.departmentBadge %>
+                    </span>
+                  <% } %>
+                  <span class="badge <%= activePartner.partnerRoleClass || (activePartner.role === 'admin' ? 'bg-warning text-dark' : 'bg-primary') %>" style="font-size: 0.78rem;">
+                    <%= activePartner.partnerRoleBadge || (activePartner.role === 'admin' ? 'Quản Trị Viên Web' : 'Quản Lý Doanh Nghiệp') %>
+                  </span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                  <small class="user-status-text <%= activePartner.isOnline ? 'text-success fw-medium' : 'text-muted' %>" style="font-size: 0.84rem;">
+                    <i class="bi bi-circle-fill me-1" style="font-size: 0.55rem;"></i><%= activePartner.isOnline ? 'Đang hoạt động' : 'Ngoại tuyến' %>
+                  </small>
+                  <span class="text-muted">•</span>
+                  <small class="text-muted" style="font-size: 0.84rem;">
+                    <i class="bi bi-envelope"></i> <%= activePartner.email %>
+                  </small>
+                  <span class="text-muted">•</span>
+                  <small class="text-primary fw-medium" style="font-size: 0.84rem;">
+                    <i class="bi bi-building"></i> <%= activeCompany %>
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nút hành động nhanh & Hạn mức gửi file theo gói -->
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-white text-primary border border-primary-subtle py-2 px-3 rounded-pill d-none d-md-inline-flex align-items-center gap-1 shadow-xs" title="Hạn mức gửi file qua Chat (Bé nhất 1GB, Trung bình 5GB, Lớn nhất 10GB)">
+                <i class="bi bi-cloud-arrow-up-fill text-primary"></i> Gửi file: <strong>Tối đa <%= typeof userMaxFileSizeGB !== 'undefined' ? userMaxFileSizeGB : 1 %> GB</strong>
+              </span>
+
+              <% if (currentUser.role === 'admin') { %>
+                <a href="/companies" class="btn btn-outline-secondary btn-sm" title="Quản lý Doanh nghiệp">
+                  <i class="bi bi-buildings me-1"></i> <span class="d-none d-sm-inline">Doanh Nghiệp</span>
+                </a>
+              <% } else if (currentUser.role === 'hr' || currentUser.role === 'manager') { %>
+                <a href="/payment/packages" class="btn btn-outline-warning btn-sm fw-medium" title="Xem Gói Bản Quyền">
+                  <i class="bi bi-gem me-1"></i> <span class="d-none d-sm-inline">Nâng Cấp Gói</span>
+                </a>
+              <% } %>
+              <button class="btn btn-light btn-sm" id="refreshChatBtn" title="Làm mới tin nhắn">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Lịch sử tin nhắn (Scrollable) -->
+          <div class="flex-grow-1 p-3 overflow-y-auto" id="chatMessagesContainer" style="background: #f8fafc;">
+            <div id="messagesLoading" class="text-center py-4">
+              <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+              <span class="text-muted small">Đang tải cuộc trò chuyện...</span>
+            </div>
+            
+            <div id="messagesList" class="d-flex flex-column gap-3">
+              <!-- Tin nhắn sẽ được render động tại đây -->
+            </div>
+          </div>
+
+          <!-- Thanh xem trước file đính kèm trước khi gửi -->
+          <div id="filePreviewContainer" class="p-2 px-3 bg-light border-top d-none align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2 text-truncate me-2">
+              <span id="previewFileIcon" class="fs-4 text-primary"><i class="bi bi-file-earmark-arrow-up"></i></span>
+              <div class="text-truncate">
+                <div class="fw-semibold small text-truncate text-dark" id="previewFileName">filename.ext</div>
+                <small class="text-muted" id="previewFileSize">0 MB</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill py-1 px-2" style="font-size: 0.72rem;" id="previewFileStatus">
+                <i class="bi bi-check-circle me-1"></i>Trong hạn mức
+              </span>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-circle p-0 d-flex align-items-center justify-content-center" id="cancelFileBtn" style="width: 28px; height: 28px;" title="Hủy đính kèm tệp">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thanh tiến trình tải lên file (Upload Progress) -->
+          <div id="uploadProgressBarContainer" class="progress d-none" style="height: 4px; border-radius: 0;">
+            <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%"></div>
+          </div>
+
+          <!-- Khu vực gõ & gửi tin nhắn -->
+          <div class="p-3 bg-white border-top position-relative">
+            <!-- Khung chọn biểu tượng cảm xúc / Icon Emoji Picker Popup -->
+            <div id="emojiPickerPopup" class="card shadow-lg border-0 rounded-4 position-absolute bottom-100 end-0 mb-3 me-3 d-none" style="width: 350px; max-width: calc(100vw - 40px); z-index: 1050; border: 1px solid #e2e8f0; animation: fadeInEmoji 0.15s ease-out;">
+              <!-- Header tabs danh mục icon -->
+              <div class="card-header bg-light border-0 py-2 px-3 d-flex align-items-center justify-content-between rounded-top-4">
+                <div class="d-flex align-items-center gap-1 overflow-x-auto" id="emojiCategoryTabs" style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm btn-primary py-0 px-2 rounded-pill emoji-tab-btn" data-category="faces" style="font-size: 0.75rem;" title="Mặt cười & Cảm xúc">😊 Mặt cười</button>
+                  <button type="button" class="btn btn-sm btn-light py-0 px-2 rounded-pill emoji-tab-btn text-muted" data-category="hands" style="font-size: 0.75rem;" title="Bàn tay & Cử chỉ">👍 Bàn tay</button>
+                  <button type="button" class="btn btn-sm btn-light py-0 px-2 rounded-pill emoji-tab-btn text-muted" data-category="work" style="font-size: 0.75rem;" title="Văn phòng & Công việc">💼 Công việc</button>
+                  <button type="button" class="btn btn-sm btn-light py-0 px-2 rounded-pill emoji-tab-btn text-muted" data-category="symbols" style="font-size: 0.75rem;" title="Biểu tượng & Trạng thái">🔥 Biểu tượng</button>
+                </div>
+                <button type="button" class="btn-close btn-sm ms-2" id="closeEmojiPickerBtn" aria-label="Đóng"></button>
+              </div>
+
+              <!-- Lưới các biểu tượng Icon / Emoji -->
+              <div class="card-body p-2 overflow-y-auto d-flex flex-wrap gap-1 justify-content-start" style="max-height: 210px;" id="emojiGridContainer">
+                <!-- Danh sách Icon sẽ được tạo động qua JavaScript -->
+              </div>
+
+              <!-- Thanh chèn nhanh dưới chân popup -->
+              <div class="card-footer bg-white border-top py-2 px-3 d-flex align-items-center justify-content-between rounded-bottom-4">
+                <small class="text-muted" style="font-size: 0.72rem;">Bấm icon để chèn vào tin nhắn</small>
+                <div class="d-flex gap-2">
+                  <span class="emoji-quick-btn" title="Thích">👍</span>
+                  <span class="emoji-quick-btn" title="Thả tim">❤️</span>
+                  <span class="emoji-quick-btn" title="Cười lớn">😂</span>
+                  <span class="emoji-quick-btn" title="Ăn mừng">🎉</span>
+                  <span class="emoji-quick-btn" title="Lửa cháy">🔥</span>
+                </div>
+              </div>
+            </div>
+
+            <form id="sendMessageForm" class="d-flex gap-2 align-items-center">
+              <input type="hidden" id="activeRecipientId" value="<%= activePartner._id %>">
+              
+              <!-- Nút chọn file đính kèm từ máy tính -->
+              <input type="file" id="chatFileInput" class="d-none">
+              <button type="button" class="btn btn-light border text-secondary d-flex align-items-center justify-content-center flex-shrink-0" id="attachFileBtn" title="Đính kèm tệp từ máy tính (Tối đa <%= typeof userMaxFileSizeGB !== 'undefined' ? userMaxFileSizeGB : 1 %> GB)" style="width: 44px; height: 44px; border-radius: 50%;">
+                <i class="bi bi-paperclip fs-5"></i>
+              </button>
+
+              <!-- Nút chọn Icon / Emoji -->
+              <button type="button" class="btn btn-light border text-warning d-flex align-items-center justify-content-center flex-shrink-0" id="emojiToggleBtn" title="Chọn biểu tượng Icon / Emoji cảm xúc" style="width: 44px; height: 44px; border-radius: 50%;">
+                <i class="bi bi-emoji-smile-fill fs-5"></i>
+              </button>
+
+              <input type="text" id="messageInput" class="form-control" placeholder="Nhập tin nhắn, chèn icon hoặc đính kèm tệp gửi đi..." autocomplete="off" style="border-radius: 20px; padding: 10px 18px;">
+              <button type="submit" id="sendBtn" class="btn btn-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; border-radius: 50%;">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  .contact-item:hover {
+    background-color: #f1f5f9;
+  }
+  .active-partner {
+    background-color: #ffffff !important;
+  }
+  .msg-bubble {
+    max-width: 72%;
+    word-break: break-word;
+    border-radius: 18px;
+    padding: 10px 16px;
+    position: relative;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+  .msg-bubble.outgoing {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+  }
+  .msg-bubble.incoming {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+  }
+  .msg-time {
+    font-size: 0.68rem;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+  .emoji-item {
+    font-size: 1.35rem;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: transform 0.1s ease, background-color 0.12s ease;
+    user-select: none;
+  }
+  .emoji-item:hover {
+    background-color: #e2e8f0;
+    transform: scale(1.25);
+  }
+  .emoji-quick-btn {
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+    user-select: none;
+    line-height: 1;
+  }
+  .emoji-quick-btn:hover {
+    transform: scale(1.3);
+  }
+  @keyframes fadeInEmoji {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-bubble.only-emoji {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 4px !important;
+  }
+  .msg-bubble.only-emoji .msg-text {
+    font-size: 2.3rem !important;
+    line-height: 1.1;
+  }
+  .msg-bubble.only-emoji .msg-time {
+    color: #64748b !important;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const activePartnerId = '<%= activePartner ? activePartner._id : "" %>';
+    const currentUserId = '<%= currentUser._id %>';
+    const messagesContainer = document.getElementById('chatMessagesContainer');
+    const messagesList = document.getElementById('messagesList');
+    const messagesLoading = document.getElementById('messagesLoading');
+    const sendMessageForm = document.getElementById('sendMessageForm');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const contactSearchInput = document.getElementById('contactSearchInput');
+    const refreshChatBtn = document.getElementById('refreshChatBtn');
+
+    // Các phần tử đính kèm tệp tin
+    const attachFileBtn = document.getElementById('attachFileBtn');
+    const chatFileInput = document.getElementById('chatFileInput');
+    const filePreviewContainer = document.getElementById('filePreviewContainer');
+    const previewFileName = document.getElementById('previewFileName');
+    const previewFileSize = document.getElementById('previewFileSize');
+    const previewFileIcon = document.getElementById('previewFileIcon');
+    const cancelFileBtn = document.getElementById('cancelFileBtn');
+    const uploadProgressBarContainer = document.getElementById('uploadProgressBarContainer');
+    const uploadProgressBar = document.getElementById('uploadProgressBar');
+
+    // Hạn mức gửi file của gói hiện tại (1GB, 5GB, 10GB)
+    const maxAllowedGB = Number('<%= typeof userMaxFileSizeGB !== "undefined" ? userMaxFileSizeGB : 1 %>') || 1;
+    const maxAllowedBytes = maxAllowedGB * 1024 * 1024 * 1024;
+
+    // Helper định dạng kích thước tệp
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Helper xác định icon đại diện cho tệp
+    function getFileIconClass(fileName, mimeType) {
+      const name = (fileName || '').toLowerCase();
+      const mime = (mimeType || '').toLowerCase();
+      if (mime.startsWith('image/')) return 'bi bi-file-earmark-image text-primary';
+      if (name.endsWith('.pdf') || mime.includes('pdf')) return 'bi bi-file-earmark-pdf-fill text-danger';
+      if (name.endsWith('.doc') || name.endsWith('.docx') || mime.includes('word')) return 'bi bi-file-earmark-word-fill text-primary';
+      if (name.endsWith('.xls') || name.endsWith('.xlsx') || name.endsWith('.csv') || mime.includes('excel') || mime.includes('spreadsheet')) return 'bi bi-file-earmark-excel-fill text-success';
+      if (name.endsWith('.zip') || name.endsWith('.rar') || name.endsWith('.7z') || name.endsWith('.tar') || name.endsWith('.gz')) return 'bi bi-file-earmark-zip-fill text-warning';
+      if (mime.startsWith('video/') || name.endsWith('.mp4') || name.endsWith('.mkv') || name.endsWith('.avi')) return 'bi bi-file-earmark-play-fill text-danger';
+      if (mime.startsWith('audio/') || name.endsWith('.mp3') || name.endsWith('.wav')) return 'bi bi-file-earmark-music-fill text-info';
+      return 'bi bi-file-earmark-arrow-down-fill text-secondary';
+    }
+
+    // Sự kiện mở hộp thoại chọn tệp
+    if (attachFileBtn && chatFileInput) {
+      attachFileBtn.addEventListener('click', function() {
+        chatFileInput.click();
+      });
+
+      chatFileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) {
+          clearFileSelection();
+          return;
+        }
+
+        // Kiểm tra dung lượng theo hạn mức gói bản quyền
+        if (file.size > maxAllowedBytes) {
+          const formattedCurrentSize = formatFileSize(file.size);
+          Swal.fire({
+            icon: 'warning',
+            title: 'Dung lượng tệp vượt quá giới hạn',
+            html: `Tệp đã chọn (<b>${formattedCurrentSize}</b>) vượt quá hạn mức tối đa của gói hiện tại (<b>${maxAllowedGB} GB</b>).<br><br><span class="text-muted small">Quy định gói: Bé nhất 1GB, Trung bình 5GB, Lớn nhất 10GB. Vui lòng chọn tệp nhỏ hơn hoặc nâng cấp gói bản quyền!</span>`,
+            confirmButtonText: 'Đã hiểu',
+          });
+          clearFileSelection();
+          return;
+        }
+
+        // Hiển thị khung xem trước tệp
+        previewFileName.textContent = file.name;
+        previewFileSize.textContent = formatFileSize(file.size);
+        previewFileIcon.innerHTML = `<i class="${getFileIconClass(file.name, file.type)}"></i>`;
+        filePreviewContainer.classList.remove('d-none');
+        filePreviewContainer.classList.add('d-flex');
+        messageInput.focus();
+      });
+    }
+
+    // Nút hủy tệp đính kèm
+    if (cancelFileBtn) {
+      cancelFileBtn.addEventListener('click', function() {
+        clearFileSelection();
+      });
+    }
+
+    function clearFileSelection() {
+      if (chatFileInput) chatFileInput.value = '';
+      if (filePreviewContainer) {
+        filePreviewContainer.classList.remove('d-flex');
+        filePreviewContainer.classList.add('d-none');
+      }
+    }
+
+    // ==========================================
+    // KHỐI QUẢN LÝ CHỌN BIỂU TƯỢNG (EMOJI / ICON)
+    // ==========================================
+    const emojiToggleBtn = document.getElementById('emojiToggleBtn');
+    const emojiPickerPopup = document.getElementById('emojiPickerPopup');
+    const closeEmojiPickerBtn = document.getElementById('closeEmojiPickerBtn');
+    const emojiGridContainer = document.getElementById('emojiGridContainer');
+    const emojiCategoryTabs = document.getElementById('emojiCategoryTabs');
+
+    const emojiData = {
+      faces: [
+        '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😋','😛','😜','🤪','😎','🥳','😏','🤔','🤫','🤭','🤗','🥱','😴','😷','🤒','🤕','🤯','🥺','😢','😭','😱','😳','😡','🤬','🤐'
+      ],
+      hands: [
+        '👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','✋','🤚','🖐️','🖖','👋','👏','🙌','👐','🤲','🤝','🙏','✍️','💪','🤳','👣'
+      ],
+      work: [
+        '💼','💻','🖥️','⌨️','📱','📊','📈','📉','📁','📂','📑','📋','📌','📍','📎','✉️','📩','📧','📅','📆','🗓️','⏰','⏱️','⏳','🔔','🔕','💡','🔑','🎯','🏆','🥇','🥈','🥉','📜','📝','💰','💵'
+      ],
+      symbols: [
+        '❤️','🧡','💛','💚','💙','💜','🖤','🤍','💖','✨','⭐','🌟','🔥','💥','💯','✅','❌','❓','❗','⚠️','💬','💭','🚀','🎉','🎊','☕','🍵','🥤','🍺','🍻'
+      ]
+    };
+
+    let currentEmojiCategory = 'faces';
+
+    function renderEmojiGrid(category) {
+      if (!emojiGridContainer) return;
+      const emojis = emojiData[category] || emojiData.faces;
+      let html = '';
+      emojis.forEach(emo => {
+        html += `<span class="emoji-item" title="${emo}">${emo}</span>`;
+      });
+      emojiGridContainer.innerHTML = html;
+
+      // Gắn sự kiện click cho từng emoji trong grid
+      emojiGridContainer.querySelectorAll('.emoji-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+          e.stopPropagation();
+          insertEmojiToInput(this.textContent.trim());
+        });
+      });
+    }
+
+    function insertEmojiToInput(emoji) {
+      if (!messageInput) return;
+      const start = messageInput.selectionStart || messageInput.value.length;
+      const end = messageInput.selectionEnd || messageInput.value.length;
+      const text = messageInput.value;
+      messageInput.value = text.substring(0, start) + emoji + text.substring(end);
+      const newPos = start + emoji.length;
+      messageInput.selectionStart = messageInput.selectionEnd = newPos;
+      messageInput.focus();
+    }
+
+    if (emojiToggleBtn && emojiPickerPopup) {
+      // Bật / tắt bảng emoji khi bấm icon mặt cười
+      emojiToggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const isHidden = emojiPickerPopup.classList.contains('d-none');
+        if (isHidden) {
+          renderEmojiGrid(currentEmojiCategory);
+          emojiPickerPopup.classList.remove('d-none');
+        } else {
+          emojiPickerPopup.classList.add('d-none');
+        }
+      });
+
+      // Đóng bảng emoji khi bấm nút đóng
+      if (closeEmojiPickerBtn) {
+        closeEmojiPickerBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          emojiPickerPopup.classList.add('d-none');
+        });
+      }
+
+      // Chuyển tab danh mục emoji
+      if (emojiCategoryTabs) {
+        emojiCategoryTabs.querySelectorAll('.emoji-tab-btn').forEach(btn => {
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            emojiCategoryTabs.querySelectorAll('.emoji-tab-btn').forEach(b => {
+              b.classList.remove('btn-primary');
+              b.classList.add('btn-light', 'text-muted');
+            });
+            this.classList.remove('btn-light', 'text-muted');
+            this.classList.add('btn-primary');
+            currentEmojiCategory = this.dataset.category;
+            renderEmojiGrid(currentEmojiCategory);
+          });
+        });
+      }
+
+      // Các nút chèn nhanh dưới chân popup
+      document.querySelectorAll('.emoji-quick-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          insertEmojiToInput(this.textContent.trim());
+        });
+      });
+
+      // Tự động đóng popup khi bấm ra ngoài
+      document.addEventListener('click', function(e) {
+        if (!emojiPickerPopup.contains(e.target) && e.target !== emojiToggleBtn && !emojiToggleBtn.contains(e.target)) {
+          emojiPickerPopup.classList.add('d-none');
+        }
+      });
+    }
+
+    // Lọc tìm kiếm người dùng ở danh sách bên trái
+    if (contactSearchInput) {
+      contactSearchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        document.querySelectorAll('.contact-item').forEach(item => {
+          const name = item.dataset.name || '';
+          const email = item.dataset.email || '';
+          if (name.includes(query) || email.includes(query)) {
+            item.style.display = '';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    }
+
+    // Xóa ngay chấm đỏ khi người dùng bấm vào một đối tác trò chuyện
+    document.querySelectorAll('.contact-item').forEach(item => {
+      item.addEventListener('click', function() {
+        const badge = this.querySelector('.unread-badge');
+        if (badge) badge.remove();
+        if (typeof window.updateTopbarChatBadge === 'function') {
+          setTimeout(window.updateTopbarChatBadge, 300);
+        }
+      });
+    });
+
+    // Cuộn xuống cuối khung tin nhắn
+    function scrollToBottom() {
+      if (messagesContainer) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    let lastMessageCount = 0;
+    let lastMessagesFingerprint = '';
+
+    // Tải danh sách tin nhắn từ server
+    async function fetchMessages(showLoading = false) {
+      if (!activePartnerId) return;
+
+      if (showLoading && messagesLoading) {
+        messagesLoading.classList.remove('d-none');
+      }
+
+      try {
+        const res = await fetch(`/chat/api/messages/${activePartnerId}`);
+        const result = await res.json();
+
+        if (messagesLoading) {
+          messagesLoading.classList.add('d-none');
+        }
+
+        if (result.success) {
+          const messages = result.data || [];
+          
+          // CẬP NHẬT TRẠNG THÁI ONLINE / OFFLINE CỦA ĐỐI TÁC TRÒ CHUYỆN HIỆN TẠI
+          if (result.partnerOnline !== undefined) {
+            const activeDot = document.querySelector('.active-status-dot');
+            const activeStatusText = document.querySelector('.user-status-text');
+            const sidebarDot = document.querySelector(`.contact-item[data-id="${activePartnerId}"] .user-status-dot`);
+
+            if (result.partnerOnline) {
+              if (activeDot) {
+                activeDot.classList.remove('bg-secondary');
+                activeDot.classList.add('bg-success');
+                activeDot.setAttribute('title', 'Đang hoạt động (Online)');
+              }
+              if (sidebarDot) {
+                sidebarDot.classList.remove('bg-secondary');
+                sidebarDot.classList.add('bg-success');
+                sidebarDot.setAttribute('title', 'Đang hoạt động (Online)');
+              }
+              if (activeStatusText) {
+                activeStatusText.className = 'user-status-text text-success fw-medium';
+                activeStatusText.innerHTML = '<i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Đang hoạt động';
+              }
+            } else {
+              if (activeDot) {
+                activeDot.classList.remove('bg-success');
+                activeDot.classList.add('bg-secondary');
+                activeDot.setAttribute('title', 'Ngoại tuyến (Offline)');
+              }
+              if (sidebarDot) {
+                sidebarDot.classList.remove('bg-success');
+                sidebarDot.classList.add('bg-secondary');
+                sidebarDot.setAttribute('title', 'Ngoại tuyến (Offline)');
+              }
+              if (activeStatusText) {
+                activeStatusText.className = 'user-status-text text-muted';
+                activeStatusText.innerHTML = '<i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>Ngoại tuyến';
+              }
+            }
+          }
+
+          // XÓA NGAY CHẤM ĐỎ / SỐ ĐẾM CHƯA ĐỌC CỦA ĐỐI TÁC ĐANG CHAT Ở DANH SÁCH BÊN TRÁI
+          const activeItemBadge = document.querySelector(`.contact-item[data-id="${activePartnerId}"] .unread-badge`);
+          if (activeItemBadge) {
+            activeItemBadge.remove();
+          }
+
+          // CẬP NHẬT LẠI CHẤM ĐỎ TIN NHẮN TRÊN TOPBAR
+          if (typeof window.updateTopbarChatBadge === 'function') {
+            window.updateTopbarChatBadge();
+          }
+
+          // Kiểm tra xem số lượng tin nhắn hoặc trạng thái ĐÃ XEM (isRead) có thay đổi không
+          const messagesFingerprint = messages.map(m => `${m._id}:${m.isRead}`).join('|');
+          if (messagesFingerprint !== lastMessagesFingerprint || showLoading) {
+            lastMessagesFingerprint = messagesFingerprint;
+            renderMessages(messages);
+            if (showLoading || messages.length !== lastMessageCount) {
+              scrollToBottom();
+            }
+            lastMessageCount = messages.length;
+          }
+        }
+      } catch (err) {
+        console.error('Lỗi khi tải tin nhắn:', err);
+        if (messagesLoading) messagesLoading.classList.add('d-none');
+      }
+    }
+
+    // Render danh sách tin nhắn (hỗ trợ văn bản & tệp đính kèm)
+    function renderMessages(messages) {
+      if (!messagesList) return;
+
+      if (messages.length === 0) {
+        messagesList.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-chat-heart fs-1 text-primary opacity-50 d-block mb-2"></i>
+            <div class="fw-semibold">Chưa có tin nhắn nào giữa hai bên</div>
+            <small class="text-muted">Hãy gửi tin nhắn hoặc đính kèm tài liệu để bắt đầu trao đổi!</small>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      messages.forEach(msg => {
+        const isOutgoing = msg.sender && (msg.sender._id === currentUserId || msg.sender === currentUserId);
+        const timeStr = new Date(msg.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        const hasFile = Boolean(msg.fileUrl);
+        const isImage = hasFile && msg.fileType && msg.fileType.startsWith('image/');
+        const isAutoFileMsg = msg.message && msg.message.startsWith('[Tệp đính kèm:');
+
+        let fileContentHtml = '';
+        if (hasFile) {
+          if (isImage) {
+            fileContentHtml = `
+              <div class="msg-image mb-2 text-center">
+                <a href="${msg.fileUrl}" target="_blank" title="Bấm để xem ảnh kích thước lớn">
+                  <img src="${msg.fileUrl}" alt="${escapeHtml(msg.fileName || 'Ảnh đính kèm')}" class="img-fluid rounded-3 border" style="max-height: 240px; max-width: 100%; object-fit: contain; background: #f1f5f9;">
+                </a>
+              </div>
+            `;
+          } else {
+            fileContentHtml = `
+              <div class="p-2 rounded-3 mb-2 d-flex align-items-center gap-2 ${isOutgoing ? 'bg-white bg-opacity-15 text-white' : 'bg-light text-dark border'}" style="min-width: 220px; max-width: 100%;">
+                <div class="fs-2 ${isOutgoing ? 'text-white' : 'text-primary'} flex-shrink-0">
+                  <i class="${getFileIconClass(msg.fileName, msg.fileType)}"></i>
+                </div>
+                <div class="text-truncate flex-grow-1">
+                  <div class="fw-semibold small text-truncate" title="${escapeHtml(msg.fileName || 'Tệp đính kèm')}">${escapeHtml(msg.fileName || 'Tệp tin')}</div>
+                  <small class="${isOutgoing ? 'text-white-50' : 'text-muted'}" style="font-size: 0.72rem;">${formatFileSize(msg.fileSize)}</small>
+                </div>
+                <a href="${msg.fileUrl}" download="${escapeHtml(msg.fileName || 'file')}" class="btn btn-sm ${isOutgoing ? 'btn-light text-primary' : 'btn-primary text-white'} rounded-pill px-2 py-1 flex-shrink-0" title="Tải xuống tệp">
+                  <i class="bi bi-download"></i>
+                </a>
+              </div>
+            `;
+          }
+        }
+
+        const textMsg = (msg.message || '').trim();
+        const hasText = !isAutoFileMsg && textMsg.length > 0;
+        
+        // Kiểm tra xem tin nhắn có phải hoàn toàn là emoji/icon (từ 1 đến 5 icon) không
+        const isOnlyEmoji = !hasFile && hasText && /^(\p{Extended_Pictographic}|\p{Emoji_Presentation}|\s){1,5}$/u.test(textMsg);
+
+        let textContentHtml = '';
+        if (hasText) {
+          textContentHtml = `<div class="msg-text ${isOnlyEmoji ? 'fs-1 py-1 lh-1' : ''}">${escapeHtml(textMsg)}</div>`;
+        }
+
+        let readStatusHtml = '';
+        if (isOutgoing) {
+          if (msg.isRead) {
+            readStatusHtml = `
+              <span class="badge bg-white text-primary border border-primary-subtle ms-2 py-0 px-1 shadow-xs fw-semibold" style="font-size: 0.65rem;" title="Đối phương đã mở xem tin nhắn này">
+                <i class="bi bi-check2-all text-primary me-1"></i>Đã xem
+              </span>
+            `;
+          } else {
+            readStatusHtml = `
+              <span class="text-white-50 ms-2 small" style="font-size: 0.65rem;" title="Đã gửi tới máy chủ, chờ đối phương xem">
+                <i class="bi bi-check2"></i> Đã gửi
+              </span>
+            `;
+          }
+        }
+
+        html += `
+          <div class="d-flex flex-column ${isOutgoing ? 'align-items-end' : 'align-items-start'}">
+            <div class="msg-bubble ${isOutgoing ? 'outgoing' : 'incoming'} ${isOnlyEmoji ? 'only-emoji' : ''}">
+              ${fileContentHtml}
+              ${textContentHtml}
+              <div class="msg-time d-flex align-items-center justify-content-${isOutgoing ? 'end text-white-50' : 'start text-muted'}">
+                <span>${timeStr}</span>
+                ${readStatusHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      // DÒNG XÁC NHẬN ĐỐI PHƯƠNG ĐÃ XEM TIN NHẮN DƯỚI CÙNG
+      const lastMsg = messages[messages.length - 1];
+      if (lastMsg) {
+        const lastIsOutgoing = lastMsg.sender && (lastMsg.sender._id === currentUserId || lastMsg.sender === currentUserId);
+        if (lastIsOutgoing) {
+          const partnerName = '<%= activePartner ? (activePartner.employeeId?.fullName || activePartner.username) : "Người nhận" %>';
+          if (lastMsg.isRead) {
+            html += `
+              <div class="text-end text-muted pe-2" style="font-size: 0.73rem; margin-top: -4px;">
+                <span class="text-primary fw-medium"><i class="bi bi-check2-all me-1"></i>${escapeHtml(partnerName)} đã xem</span>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="text-end text-muted pe-2" style="font-size: 0.73rem; margin-top: -4px;">
+                <span class="text-muted"><i class="bi bi-check2 me-1"></i>Đã gửi • Đang chờ ${escapeHtml(partnerName)} xem</span>
+              </div>
+            `;
+          }
+        }
+      }
+
+      messagesList.innerHTML = html;
+    }
+
+    // Escape HTML để ngăn ngừa XSS
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+
+    // Xử lý gửi tin nhắn (Hỗ trợ Multipart FormData tải tệp & tiến trình tải lên)
+    if (sendMessageForm) {
+      sendMessageForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (emojiPickerPopup) emojiPickerPopup.classList.add('d-none');
+        const text = messageInput.value.trim();
+        const file = chatFileInput && chatFileInput.files ? chatFileInput.files[0] : null;
+
+        if (!text && !file) {
+          messageInput.focus();
+          return;
+        }
+
+        if (!activePartnerId) return;
+
+        // Kiểm tra dung lượng file trước khi tải
+        if (file && file.size > maxAllowedBytes) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Dung lượng tệp vượt quá hạn mức',
+            text: `Tệp (${formatFileSize(file.size)}) vượt quá hạn mức tối đa của gói hiện tại (${maxAllowedGB} GB).`,
+          });
+          return;
+        }
+
+        // Khóa nút gửi & chuẩn bị tiến trình
+        sendBtn.disabled = true;
+        if (attachFileBtn) attachFileBtn.disabled = true;
+
+        if (file && uploadProgressBarContainer && uploadProgressBar) {
+          uploadProgressBarContainer.classList.remove('d-none');
+          uploadProgressBar.style.width = '0%';
+        }
+
+        const formData = new FormData();
+        formData.append('recipientId', activePartnerId);
+        if (text) formData.append('message', text);
+        if (file) formData.append('file', file);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/chat/api/send', true);
+        xhr.setRequestHeader('Accept', 'application/json');
+
+        // Theo dõi tiến trình tải file lên
+        if (xhr.upload && file) {
+          xhr.upload.onprogress = function(event) {
+            if (event.lengthComputable && uploadProgressBar) {
+              const percent = Math.round((event.loaded / event.total) * 100);
+              uploadProgressBar.style.width = percent + '%';
+            }
+          };
+        }
+
+        xhr.onload = async function() {
+          sendBtn.disabled = false;
+          if (attachFileBtn) attachFileBtn.disabled = false;
+          if (uploadProgressBarContainer) uploadProgressBarContainer.classList.add('d-none');
+
+          try {
+            const result = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && result.success) {
+              messageInput.value = '';
+              clearFileSelection();
+              await fetchMessages(false);
+              scrollToBottom();
+            } else {
+              Swal.fire({
+                icon: 'error',
+                title: 'Không thể gửi tin nhắn',
+                text: result.message || 'Lỗi khi gửi dữ liệu lên máy chủ'
+              });
+            }
+          } catch (err) {
+            console.error('Lỗi phân tích phản hồi:', err, xhr.responseText);
+            Swal.fire({
+              icon: 'error',
+              title: 'Lỗi gửi tin nhắn',
+              text: 'Máy chủ phản hồi không hợp lệ'
+            });
+          }
+          messageInput.focus();
+        };
+
+        xhr.onerror = function() {
+          sendBtn.disabled = false;
+          if (attachFileBtn) attachFileBtn.disabled = false;
+          if (uploadProgressBarContainer) uploadProgressBarContainer.classList.add('d-none');
+          Swal.fire({
+            icon: 'error',
+            title: 'Lỗi kết nối',
+            text: 'Không thể kết nối đến máy chủ để gửi tệp'
+          });
+          messageInput.focus();
+        };
+
+        xhr.send(formData);
+      });
+    }
+
+    // Nút làm mới thủ công
+    if (refreshChatBtn) {
+      refreshChatBtn.addEventListener('click', function() {
+        fetchMessages(true);
+      });
+    }
+
+    // Tự động tải lần đầu
+    if (activePartnerId) {
+      fetchMessages(true);
+
+      // Polling định kỳ mỗi 3.5 giây để nhận tin nhắn mới theo thời gian thực
+      setInterval(() => {
+        fetchMessages(false);
+      }, 3500);
+    }
+  });
+
+  // Hàm chuyển đổi danh mục đối tác Chat
+  function filterChatCategory(cat, btn) {
+    if (btn) {
+      document.querySelectorAll('#chatCategoryFilter button').forEach(b => {
+        b.classList.remove('btn-primary', 'text-white');
+        b.classList.add('btn-outline-secondary');
+      });
+      btn.classList.remove('btn-outline-secondary');
+      btn.classList.add('btn-primary', 'text-white');
+    }
+    const items = document.querySelectorAll('.contact-item');
+    let visibleCount = 0;
+    items.forEach(it => {
+      const itemCat = it.getAttribute('data-category');
+      if (cat === 'all' || itemCat === cat) {
+        it.style.display = 'block';
+        visibleCount++;
+      } else {
+        it.style.display = 'none';
+      }
+    });
+  }
+
+  // Tự động kích hoạt bộ lọc theo tab được truyền vào từ Menu
+  document.addEventListener('DOMContentLoaded', () => {
+    const activeTab = '<%= typeof currentTab !== "undefined" ? currentTab : "all" %>';
+    if (activeTab && activeTab !== 'all') {
+      const targetBtn = document.querySelector(`#chatCategoryFilter button[data-cat="${activeTab}"]`);
+      if (targetBtn) {
+        filterChatCategory(activeTab, targetBtn);
+      }
+    }
+  });
+</script>

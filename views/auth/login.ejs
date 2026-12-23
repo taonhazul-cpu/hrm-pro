@@ -1,0 +1,92 @@
+<div class="row justify-content-center mt-4">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm p-4">
+      <div class="text-center mb-4">
+        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+          <i class="bi bi-box-arrow-in-right fs-2"></i>
+        </div>
+        <h3 class="fw-bold">Đăng Nhập</h3>
+        <p class="text-muted small">Nhập thông tin xác thực để truy cập vào hệ thống</p>
+      </div>
+
+      <form action="/login" method="POST">
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Địa chỉ Email</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" class="form-control" id="email" name="email" value="<%= typeof email !== 'undefined' ? email : '' %>" placeholder="admin@example.com" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <label for="password" class="form-label fw-semibold mb-0">Mật khẩu</label>
+            <a href="/forgot-password" class="text-decoration-none small text-primary">Quên mật khẩu?</a>
+          </div>
+          <div class="input-group mt-2">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <div class="d-grid mt-4">
+          <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i> Đăng Nhập
+          </button>
+        </div>
+      </form>
+
+      <hr class="my-4">
+
+      <!-- Hộp tài khoản Test nhanh -->
+      <div class="card border-0 bg-light p-3 rounded-3 shadow-none">
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-shield-check text-primary me-2 fs-5"></i>
+          <span class="fw-bold small text-secondary">Tài khoản kiểm thử có sẵn (Click để điền nhanh):</span>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-danger btn-sm w-100 text-start py-2" onclick="fillTestAccount('nha@gmail.com', '123123')">
+              <div class="fw-bold text-truncate"><i class="bi bi-shield-lock-fill me-1"></i> Admin (Nhã)</div>
+              <small class="text-muted d-block text-truncate">nha@gmail.com (123123)</small>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-danger btn-sm w-100 text-start py-2" onclick="fillTestAccount('admin@gmail.com', '123456')">
+              <div class="fw-bold text-truncate"><i class="bi bi-shield-lock-fill me-1"></i> Admin (Hệ thống)</div>
+              <small class="text-muted d-block text-truncate">admin@gmail.com (123456)</small>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-info btn-sm w-100 text-start py-2" onclick="fillTestAccount('hr@gmail.com', '123123')">
+              <div class="fw-bold text-dark text-truncate"><i class="bi bi-briefcase-fill me-1"></i> Quản lý HR</div>
+              <small class="text-muted d-block text-truncate">hr@gmail.com (123123)</small>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn btn-outline-success btn-sm w-100 text-start py-2" onclick="fillTestAccount('nv1@gmail.com', '123123')">
+              <div class="fw-bold text-truncate"><i class="bi bi-person-badge me-1"></i> Nhân viên 1</div>
+              <small class="text-muted d-block text-truncate">nv1@gmail.com (123123)</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center small text-muted mt-3">
+        Chưa có tài khoản Quản lý HR? <a href="/register" class="fw-bold text-decoration-none">Đăng ký Quản lý HR ngay</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillTestAccount(email, pass) {
+  var emailInput = document.getElementById('email');
+  var passInput = document.getElementById('password');
+  if (emailInput && passInput) {
+    emailInput.value = email;
+    passInput.value = pass;
+    passInput.focus();
+  }
+}
+</script>

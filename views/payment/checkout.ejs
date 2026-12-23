@@ -1,0 +1,405 @@
+<div class="row justify-content-center">
+  <div class="col-lg-11 col-xl-10">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a href="/payment/packages" class="text-decoration-none">Các Gói VIP</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Cổng Thanh Toán Giả Lập</li>
+          </ol>
+        </nav>
+        <h2 class="fw-bold mb-0 text-dark">
+          <i class="bi bi-wallet2 text-primary me-2"></i>Cổng Thanh Toán & Mô Phỏng Phương Thức
+        </h2>
+      </div>
+      <a href="/payment/packages" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Chọn Gói Khác
+      </a>
+    </div>
+
+    <!-- Alert thông báo chế độ giả lập -->
+    <div class="alert alert-info border-info border-opacity-25 d-flex align-items-center mb-4 shadow-sm" role="alert">
+      <i class="bi bi-shield-check fs-3 text-info me-3"></i>
+      <div>
+        <strong>Hệ Thống Thanh Toán Đa Phương Thức (Mock Simulator):</strong>
+        Bạn có thể tự do thử nghiệm tất cả các phương thức thanh toán phổ biến tại Việt Nam và Quốc tế. Giao dịch sẽ được xử lý mô phỏng tự động, nâng cấp VIP ngay lập tức và gửi hóa đơn điện tử mà không phát sinh chi phí thực tế.
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- CỘT TRÁI: CÁC PHƯƠNG THỨC THANH TOÁN (PAYMENT METHODS ACCORDION / TABS) -->
+      <div class="col-lg-7 col-xl-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-credit-card-2-front me-2 text-primary"></i>Chọn Phương Thức Thanh Toán
+            </h5>
+          </div>
+
+          <div class="card-body p-4">
+            <div class="accordion" id="paymentMethodAccordion">
+              
+              <!-- 1. THẺ NGÂN HÀNG & TÍN DỤNG (CARD PAYMENTS) -->
+              <div class="accordion-item mb-3 border rounded-3 overflow-hidden shadow-xs">
+                <h2 class="accordion-header" id="headingCard">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCard" aria-expanded="true">
+                    <div class="d-flex align-items-center w-100 justify-content-between pe-3">
+                      <div class="d-flex align-items-center">
+                        <div class="bg-primary text-white rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                          <i class="bi bi-credit-card-fill fs-5"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark">Thẻ Ngân Hàng & Tín Dụng (Card Payments)</div>
+                          <small class="text-muted">Visa, Mastercard, JCB, AMEX hoặc Thẻ ATM Nội Địa Napas</small>
+                        </div>
+                      </div>
+                      <div class="d-none d-md-flex gap-1">
+                        <span class="badge bg-light text-dark border">VISA</span>
+                        <span class="badge bg-light text-dark border">Master</span>
+                        <span class="badge bg-light text-dark border">Napas</span>
+                      </div>
+                    </div>
+                  </button>
+                </h2>
+                <div id="collapseCard" class="accordion-collapse collapse show" data-bs-parent="#paymentMethodAccordion">
+                  <div class="accordion-body bg-light bg-opacity-50 p-4">
+                    <!-- Tab Thẻ quốc tế vs Thẻ ATM nội địa -->
+                    <ul class="nav nav-pills mb-3" id="cardTab" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active py-2 px-3 fw-semibold" id="intl-tab" data-bs-toggle="pill" data-bs-target="#intlCard" type="button">
+                          <i class="bi bi-globe me-1"></i> Thẻ Quốc Tế (Visa / Master / JCB)
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link py-2 px-3 fw-semibold" id="atm-tab" data-bs-toggle="pill" data-bs-target="#atmCard" type="button">
+                          <i class="bi bi-bank me-1"></i> Thẻ ATM Nội Địa (Napas)
+                        </button>
+                      </li>
+                    </ul>
+
+                    <div class="tab-content" id="cardTabContent">
+                      <!-- Sub 1: Thẻ Quốc tế -->
+                      <div class="tab-pane fade show active" id="intlCard">
+                        <form action="/payment/simulate" method="POST">
+                          <input type="hidden" name="packageType" value="<%= packageType %>">
+                          <input type="hidden" name="method" value="card_credit">
+                          <input type="hidden" name="provider" value="VISA_MASTERCARD">
+
+                          <div class="mb-3">
+                            <label class="form-label small fw-semibold">Số Thẻ Tín Dụng / Ghi Nợ <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                              <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                              <input type="text" class="form-control" name="cardNumber" value="4111 2222 3333 4444" required>
+                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="this.previousElementSibling.value='5412 7512 3412 3456'">Mastercard</button>
+                            </div>
+                            <small class="text-muted">Gợi ý thẻ Visa test: <code>4111 2222 3333 4444</code> | Master: <code>5412 7512 3412 3456</code></small>
+                          </div>
+
+                          <div class="row">
+                            <div class="col-md-6 mb-3">
+                              <label class="form-label small fw-semibold">Tên Chủ Thẻ (Không dấu) <span class="text-danger">*</span></label>
+                              <input type="text" class="form-control" name="cardName" value="NGUYEN VAN AN" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                              <label class="form-label small fw-semibold">Hết Hạn (MM/YY) <span class="text-danger">*</span></label>
+                              <input type="text" class="form-control" name="expiry" value="12/28" placeholder="12/28" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                              <label class="form-label small fw-semibold">CVV/CVC <span class="text-danger">*</span></label>
+                              <input type="password" class="form-control" name="cvv" value="888" maxlength="4" required>
+                            </div>
+                          </div>
+
+                          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Thanh Toán Mô Phỏng 3D-Secure
+                          </button>
+                        </form>
+                      </div>
+
+                      <!-- Sub 2: Thẻ ATM Nội địa -->
+                      <div class="tab-pane fade" id="atmCard">
+                        <form action="/payment/simulate" method="POST">
+                          <input type="hidden" name="packageType" value="<%= packageType %>">
+                          <input type="hidden" name="method" value="card_atm">
+
+                          <div class="mb-3">
+                            <label class="form-label small fw-semibold">Chọn Ngân Hàng Phát Hành Thẻ</label>
+                            <select class="form-select" name="bankCode">
+                              <option value="NCB">NCB - Ngân Hàng Quốc Dân (Đề Xuất)</option>
+                              <option value="VCB">Vietcombank - Ngân Hàng Ngoại Thương</option>
+                              <option value="MB">MBBank - Ngân Hàng Quân Đội</option>
+                              <option value="TCB">Techcombank - Ngân Hàng Kỹ Thương</option>
+                              <option value="BIDV">BIDV - Đầu Tư và Phát Triển</option>
+                              <option value="ACB">ACB - Ngân Hàng Á Châu</option>
+                            </select>
+                          </div>
+
+                          <div class="mb-3">
+                            <label class="form-label small fw-semibold">Số Thẻ ATM Nội Địa Napas</label>
+                            <input type="text" class="form-control" name="cardNumber" value="9704198526191432198" required>
+                            <small class="text-muted">Thẻ mẫu: <code>9704198526191432198</code> - Tên: <code>NGUYEN VAN A</code> - Ngày: <code>07/15</code></small>
+                          </div>
+
+                          <div class="row">
+                            <div class="col-md-6 mb-3">
+                              <label class="form-label small fw-semibold">Tên Chủ Thẻ</label>
+                              <input type="text" class="form-control" name="cardName" value="NGUYEN VAN A">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                              <label class="form-label small fw-semibold">Mã Xác Thực OTP</label>
+                              <input type="text" class="form-control" name="otp" value="123456" placeholder="123456">
+                            </div>
+                          </div>
+
+                          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                            <i class="bi bi-lightning-charge-fill me-1"></i> Xác Nhận Thanh Toán Thẻ ATM
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. VÍ ĐIỆN TỬ (E-WALLETS) -->
+              <div class="accordion-item mb-3 border rounded-3 overflow-hidden shadow-xs">
+                <h2 class="accordion-header" id="headingWallet">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWallet">
+                    <div class="d-flex align-items-center w-100 justify-content-between pe-3">
+                      <div class="d-flex align-items-center">
+                        <div class="bg-danger text-white rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                          <i class="bi bi-phone-fill fs-5"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark">Ví Điện Tử (E-Wallets)</div>
+                          <small class="text-muted">MoMo, ZaloPay, VNPay Wallet, ShopeePay, PayPal</small>
+                        </div>
+                      </div>
+                      <div class="d-none d-md-flex gap-1">
+                        <span class="badge bg-danger">MoMo</span>
+                        <span class="badge bg-primary">ZaloPay</span>
+                        <span class="badge bg-warning text-dark">Shopee</span>
+                      </div>
+                    </div>
+                  </button>
+                </h2>
+                <div id="collapseWallet" class="accordion-collapse collapse" data-bs-parent="#paymentMethodAccordion">
+                  <div class="accordion-body bg-light bg-opacity-50 p-4">
+                    <div class="row g-3">
+                      <!-- MoMo -->
+                      <div class="col-md-6">
+                        <div class="card p-3 border-danger border-opacity-50 text-center h-100 bg-white">
+                          <h6 class="fw-bold text-danger mb-1"><i class="bi bi-wallet-fill me-1"></i> Ví MoMo</h6>
+                          <small class="text-muted mb-3 d-block">Quét mã hoặc mở ứng dụng MoMo</small>
+                          <div class="p-2 border rounded mx-auto mb-3 bg-light" style="width: 140px; height: 140px;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=MOMO_MOCK_PAYMENT_<%= selectedPackage.amount %>" alt="MoMo QR" class="img-fluid">
+                          </div>
+                          <form action="/payment/simulate" method="POST" class="mt-auto">
+                            <input type="hidden" name="packageType" value="<%= packageType %>">
+                            <input type="hidden" name="method" value="wallet_momo">
+                            <input type="hidden" name="provider" value="MOMO">
+                            <button type="submit" class="btn btn-outline-danger w-100 btn-sm fw-bold">
+                              <i class="bi bi-check-circle me-1"></i> Mô Phỏng Quét MoMo
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+
+                      <!-- ZaloPay -->
+                      <div class="col-md-6">
+                        <div class="card p-3 border-primary border-opacity-50 text-center h-100 bg-white">
+                          <h6 class="fw-bold text-primary mb-1"><i class="bi bi-chat-square-dots-fill me-1"></i> Ví ZaloPay</h6>
+                          <small class="text-muted mb-3 d-block">Liên kết tài khoản & ví ZaloPay</small>
+                          <div class="p-2 border rounded mx-auto mb-3 bg-light" style="width: 140px; height: 140px;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=ZALOPAY_MOCK_PAYMENT_<%= selectedPackage.amount %>" alt="ZaloPay QR" class="img-fluid">
+                          </div>
+                          <form action="/payment/simulate" method="POST" class="mt-auto">
+                            <input type="hidden" name="packageType" value="<%= packageType %>">
+                            <input type="hidden" name="method" value="wallet_zalopay">
+                            <input type="hidden" name="provider" value="ZALOPAY">
+                            <button type="submit" class="btn btn-outline-primary w-100 btn-sm fw-bold">
+                              <i class="bi bi-check-circle me-1"></i> Mô Phỏng Quét ZaloPay
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. CHUYỂN KHOẢN TRỰC TIẾP & MÃ VIETQR -->
+              <div class="accordion-item mb-3 border rounded-3 overflow-hidden shadow-xs">
+                <h2 class="accordion-header" id="headingVietQR">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVietQR">
+                    <div class="d-flex align-items-center w-100 justify-content-between pe-3">
+                      <div class="d-flex align-items-center">
+                        <div class="bg-success text-white rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                          <i class="bi bi-qr-code-scan fs-5"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark">Chuyển Khoản Trực Tiếp & Mã VietQR</div>
+                          <small class="text-muted">Quét mã chuẩn Napas 247, tự động đối soát qua Webhook</small>
+                        </div>
+                      </div>
+                      <span class="badge bg-success">VietQR 24/7</span>
+                    </div>
+                  </button>
+                </h2>
+                <div id="collapseVietQR" class="accordion-collapse collapse" data-bs-parent="#paymentMethodAccordion">
+                  <div class="accordion-body bg-light bg-opacity-50 p-4 text-center">
+                    <div class="card p-3 mx-auto bg-white border shadow-sm mb-3" style="max-width: 420px;">
+                      <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                        <span class="fw-bold text-success"><i class="bi bi-qr-code me-1"></i> VIETQR PRO</span>
+                        <span class="badge bg-light text-dark border">NAPAS 24/7</span>
+                      </div>
+                      <div class="p-2 border rounded mx-auto mb-3 bg-white" style="width: 170px; height: 170px;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=VIETQR_MB_0987654321_<%= selectedPackage.amount %>_VIP" alt="VietQR" class="img-fluid">
+                      </div>
+                      <div class="text-start bg-light p-3 rounded-3 small">
+                        <div class="d-flex justify-content-between mb-1">
+                          <span class="text-muted">Ngân hàng:</span>
+                          <span class="fw-bold text-dark">MB Bank (Quân Đội)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                          <span class="text-muted">Số tài khoản:</span>
+                          <span class="fw-bold text-primary">0987654321</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                          <span class="text-muted">Chủ tài khoản:</span>
+                          <span class="fw-bold text-dark">HE THONG USER MANAGEMENT</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                          <span class="text-muted">Số tiền:</span>
+                          <span class="fw-bold text-success"><%= Number(selectedPackage.amount).toLocaleString('vi-VN') %> VNĐ</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                          <span class="text-muted">Nội dung CK:</span>
+                          <span class="fw-bold text-danger">VIP <%= (user.username || 'USER').toUpperCase() %></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <form action="/payment/simulate" method="POST">
+                      <input type="hidden" name="packageType" value="<%= packageType %>">
+                      <input type="hidden" name="method" value="bank_transfer">
+                      <input type="hidden" name="provider" value="VIETQR_MBBANK">
+                      <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-arrow-repeat me-1"></i> Mô Phỏng Webhook Báo Có Thành Công
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. CỔNG THANH TOÁN TRUNG GIAN (PAYMENT GATEWAYS) -->
+              <div class="accordion-item border rounded-3 overflow-hidden shadow-xs">
+                <h2 class="accordion-header" id="headingGateways">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseGateways">
+                    <div class="d-flex align-items-center w-100 justify-content-between pe-3">
+                      <div class="d-flex align-items-center">
+                        <div class="bg-warning text-dark rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                          <i class="bi bi-cpu-fill fs-5"></i>
+                        </div>
+                        <div>
+                          <div class="fw-bold text-dark">Cổng Thanh Toán Trung Gian (Payment Gateways)</div>
+                          <small class="text-muted">VNPay Sandbox, Stripe Test, PayOS Test</small>
+                        </div>
+                      </div>
+                      <span class="badge bg-warning text-dark">Cổng Kết Nối</span>
+                    </div>
+                  </button>
+                </h2>
+                <div id="collapseGateways" class="accordion-collapse collapse" data-bs-parent="#paymentMethodAccordion">
+                  <div class="accordion-body bg-light bg-opacity-50 p-4">
+                    <div class="row g-3">
+                      <!-- VNPay Sandbox Thật -->
+                      <div class="col-md-6">
+                        <div class="card p-3 border text-center h-100 bg-white">
+                          <h6 class="fw-bold text-primary mb-1">Cổng VNPay Sandbox (Chính Thức)</h6>
+                          <p class="small text-muted mb-3">Chuyển tiếp đến cổng VNPay Sandbox v2.1.0 qua thẻ test NCB</p>
+                          <form action="/payment/create" method="POST" class="mt-auto">
+                            <input type="hidden" name="packageType" value="<%= packageType %>">
+                            <input type="hidden" name="bankCode" value="NCB">
+                            <button type="submit" class="btn btn-outline-primary w-100 btn-sm fw-bold">
+                              <i class="bi bi-box-arrow-up-right me-1"></i> Mở Cổng VNPay Sandbox
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+
+                      <!-- PayOS / Stripe Mock -->
+                      <div class="col-md-6">
+                        <div class="card p-3 border text-center h-100 bg-white">
+                          <h6 class="fw-bold text-dark mb-1">Cổng PayOS / Stripe Gateway</h6>
+                          <p class="small text-muted mb-3">Xử lý cổng đa kênh tích hợp thanh toán quốc tế và nội địa</p>
+                          <form action="/payment/simulate" method="POST" class="mt-auto">
+                            <input type="hidden" name="packageType" value="<%= packageType %>">
+                            <input type="hidden" name="method" value="gateway_payos">
+                            <input type="hidden" name="provider" value="PAYOS">
+                            <button type="submit" class="btn btn-outline-dark w-100 btn-sm fw-bold">
+                              <i class="bi bi-lightning-charge me-1"></i> Mô Phỏng Cổng PayOS
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: TÓM TẮT ĐƠN HÀNG (ORDER SUMMARY) -->
+      <div class="col-lg-5 col-xl-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-receipt me-2 text-primary"></i>Tóm Tắt Đơn Hàng
+            </h5>
+          </div>
+
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <span class="badge <%= selectedPackage.badgeClass || 'bg-primary' %> px-2 py-1 rounded-pill me-2">
+                <%= selectedPackage.badge || 'VIP' %>
+              </span>
+              <h5 class="fw-bold mb-0 text-dark"><%= selectedPackage.name %></h5>
+            </div>
+
+            <p class="text-muted small mb-3"><%= selectedPackage.description %></p>
+
+            <ul class="list-unstyled small mb-4">
+              <% (selectedPackage.features || []).forEach(f => { %>
+                <li class="mb-2 text-dark"><i class="bi bi-check-circle-fill text-success me-2"></i><%= f %></li>
+              <% }); %>
+            </ul>
+
+            <div class="bg-light p-3 rounded-3 border mb-4">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted small">Thời hạn:</span>
+                <span class="fw-bold text-dark"><%= selectedPackage.durationDays %> ngày</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted small">Tài khoản nâng cấp:</span>
+                <span class="fw-bold text-dark"><%= user.username %></span>
+              </div>
+              <div class="d-flex justify-content-between pt-2 border-top">
+                <span class="fw-bold text-dark">Tổng thanh toán:</span>
+                <span class="fs-4 fw-bold text-danger"><%= Number(selectedPackage.amount).toLocaleString('vi-VN') %> đ</span>
+              </div>
+            </div>
+
+            <div class="text-muted small text-center">
+              <i class="bi bi-shield-lock-fill text-success me-1"></i>
+              Bảo mật giao dịch chuẩn mã hóa SSL 256-Bit
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

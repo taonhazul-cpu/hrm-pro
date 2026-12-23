@@ -1,0 +1,438 @@
+<!-- Dashboard Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <% if (stats.isHR) { %>
+      <h3 class="fw-bold mb-1">Bảng Thống Kê Quản Lý Nhân Sự - <%= stats.company?.companyName || 'Doanh Nghiệp' %></h3>
+      <p class="text-muted small mb-0">Theo dõi cơ cấu tổ chức, chấm công, nghỉ phép và quỹ lương của công ty.</p>
+    <% } else if (stats.company) { %>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h3 class="fw-bold mb-0">Quản Lý Doanh Nghiệp: <%= stats.company.companyName %></h3>
+        <span class="badge bg-primary fs-6 font-monospace px-3 py-1 shadow-xs"><%= stats.company.companyCode %></span>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill">Chế độ HR Doanh Nghiệp</span>
+      </div>
+      <p class="text-muted small mb-0">Đang xem và quản lý dữ liệu nhân sự, điểm danh, phòng ban & bảng lương của công ty <%= stats.company.companyName %>.</p>
+    <% } else { %>
+      <h3 class="fw-bold mb-1">Bảng Điều Khiển Tổng Quan Nhân Sự & Nền Tảng</h3>
+      <p class="text-muted small mb-0">Hệ sinh thái quản lý toàn diện các công ty thuê sử dụng, nhân sự, cơ cấu tổ chức, chấm công và quỹ lương.</p>
+    <% } %>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (stats.company && !stats.isHR) { %>
+      <a href="/dashboard" class="btn btn-outline-secondary shadow-sm rounded-pill px-3">
+        <i class="bi bi-grid-fill me-1"></i> Dashboard Toàn Web
+      </a>
+      <a href="/employees?company=<%= stats.company.companyCode %>" class="btn btn-primary shadow-sm rounded-pill px-3">
+        <i class="bi bi-people-fill me-1"></i> DS Nhân Viên Cty
+      </a>
+    <% } else { %>
+      <a href="/attendance" class="btn btn-outline-primary shadow-sm">
+        <i class="bi bi-clock-history me-1"></i> Bảng Chấm Công
+      </a>
+      <a href="/employees/add" class="btn btn-primary shadow-sm">
+        <i class="bi bi-person-plus-fill me-1"></i> Thêm Nhân Viên
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<% if (!stats.isHR && !stats.company) { %>
+  <!-- Thẻ Thống Kê Nền Tảng Dành Cho Admin Quản Trị Web -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat border-start border-4 border-primary">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small fw-semibold">Tổng Doanh Thu Web</div>
+            <h3 class="fw-bold text-primary mt-1 mb-0"><%= (stats.totalWebRevenue || 0).toLocaleString('vi-VN') %> đ</h3>
+            <small class="text-success"><i class="bi bi-graph-up-arrow me-1"></i><%= stats.totalSuccessfulTransactions || 0 %> đơn thanh toán</small>
+          </div>
+          <div class="icon-box bg-stat-green"><i class="bi bi-wallet2 text-success fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat border-start border-4 border-info">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small fw-semibold">Doanh Nghiệp Đăng Ký</div>
+            <h3 class="fw-bold text-info mt-1 mb-0"><%= stats.totalCompanies || 0 %> Công ty</h3>
+            <small class="text-muted">Đại diện quản lý HR</small>
+          </div>
+          <div class="icon-box bg-stat-blue"><i class="bi bi-buildings-fill text-info fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat border-start border-4 border-warning">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small fw-semibold">Tổng Nhân Sự Hệ Thống</div>
+            <h3 class="fw-bold text-dark mt-1 mb-0"><%= stats.totalEmployees || 0 %> NV</h3>
+            <small class="text-muted">Toàn bộ doanh nghiệp</small>
+          </div>
+          <div class="icon-box bg-stat-orange"><i class="bi bi-people-fill text-warning fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat border-start border-4 border-success">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small fw-semibold">Quản Lý Gói & Doanh Thu</div>
+            <div class="mt-2">
+              <a href="/payment/revenue" class="btn btn-sm btn-outline-primary py-1 px-2 me-1">Doanh Thu</a>
+              <a href="/payment/packages" class="btn btn-sm btn-primary py-1 px-2">Các Gói</a>
+            </div>
+          </div>
+          <div class="icon-box bg-stat-purple"><i class="bi bi-gem text-primary fs-4"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } else if (stats.company) { %>
+  <!-- Thông Tin Doanh Nghiệp Của Quản Lý Nhân Sự -->
+  <div class="card border-0 shadow-sm p-3 mb-4 rounded-4" style="background: linear-gradient(135deg, rgba(67, 97, 238, 0.08) 0%, rgba(56, 189, 248, 0.08) 100%); border-left: 5px solid #4361ee !important;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <div class="bg-primary text-white p-3 rounded-4 shadow-sm">
+          <i class="bi bi-building fs-3"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <h5 class="fw-bold mb-0 text-dark"><%= stats.company.companyName %></h5>
+            <span class="badge bg-primary text-uppercase font-monospace px-2 py-1"><%= stats.company.companyCode %></span>
+          </div>
+          <p class="text-muted small mb-0 mt-1">
+            <i class="bi bi-geo-alt me-1"></i><%= stats.company.address || 'Trụ sở công ty' %>
+            <span class="mx-2">•</span>
+            <i class="bi bi-person-badge me-1"></i>Quản lý nhân sự: <strong class="text-dark"><%= (typeof currentUser !== 'undefined' && (currentUser?.fullName || currentUser?.username)) ? (currentUser.fullName || currentUser.username) : 'Quản Lý HR' %></strong>
+          </p>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+          <i class="bi bi-shield-check me-1"></i>Gói Dịch Vụ: <%= (stats.company.plan || 'Chính thức').toUpperCase() %>
+        </span>
+        <a href="/payment/packages" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+          <i class="bi bi-gem me-1"></i>Quản Lý / Mua Gói
+        </a>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- 4 Thẻ Thống Kê Chính -->
+<div class="row g-3 mb-4">
+  <!-- Tổng nhân sự -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Tổng Số Nhân Viên</span>
+          <h2 class="fw-bold mt-2 mb-1"><%= stats.totalEmployees %></h2>
+          <span class="badge bg-success bg-opacity-10 text-success small">
+            <i class="bi bi-check-circle me-1"></i><%= stats.activeEmployees %> Chính thức
+          </span>
+          <span class="badge bg-warning bg-opacity-10 text-warning small ms-1">
+            <%= stats.probationEmployees %> Thử việc
+          </span>
+        </div>
+        <div class="icon-box bg-stat-blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tỷ lệ điểm danh hôm nay -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Điểm Danh Hôm Nay</span>
+          <h2 class="fw-bold mt-2 mb-1"><%= stats.presentToday %> / <%= stats.totalEmployees %></h2>
+          <span class="badge bg-primary bg-opacity-10 text-primary small">
+            <i class="bi bi-percent me-1"></i><%= stats.attendanceRate %>% Đi làm
+          </span>
+          <span class="badge bg-danger bg-opacity-10 text-danger small ms-1">
+            <%= stats.lateToday %> Đi muộn
+          </span>
+        </div>
+        <div class="icon-box bg-stat-green">
+          <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Đơn nghỉ phép chờ duyệt -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Đơn Nghỉ Phép Chờ Duyệt</span>
+          <h2 class="fw-bold mt-2 mb-1"><%= stats.pendingLeaveCount %></h2>
+          <a href="/leaves" class="text-decoration-none small text-warning fw-semibold">
+            Xem danh sách duyệt <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="icon-box bg-stat-orange">
+          <i class="bi bi-envelope-exclamation-fill"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quỹ lương tháng -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="card card-stat">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-muted small fw-semibold">Quỹ Lương (<%= stats.currentMonth %>)</span>
+          <h3 class="fw-bold mt-2 mb-1 text-primary"><%= (stats.totalPayroll || 0).toLocaleString('vi-VN') %> đ</h3>
+          <a href="/payroll" class="text-decoration-none small text-primary fw-semibold">
+            Chi tiết bảng lương <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="icon-box bg-stat-purple">
+          <i class="bi bi-cash-stack"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Biểu đồ & Cơ cấu phòng ban -->
+<div class="row g-4 mb-4">
+  <!-- Biểu đồ phân bổ phòng ban -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Cơ Cấu Nhân Sự Theo Phòng Ban</h5>
+        <a href="/departments" class="btn btn-sm btn-outline-secondary">Quản lý phòng ban</a>
+      </div>
+      <div style="height: 280px; position: relative;">
+        <canvas id="deptChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Đơn nghỉ phép mới nhất -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-bell-fill text-warning me-2"></i>Yêu Cầu Nghỉ Phép Mới</h5>
+        <a href="/leaves" class="small text-decoration-none">Tất cả</a>
+      </div>
+      <% if (pendingLeaves && pendingLeaves.length > 0) { %>
+        <div class="list-group list-group-flush">
+          <% pendingLeaves.forEach(leave => { %>
+            <div class="list-group-item px-0 py-2 border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold small"><%= leave.employeeName %> (<%= leave.employeeCode %>)</div>
+                <div class="text-muted small"><%= leave.leaveType %> - <%= leave.totalDays %> ngày</div>
+              </div>
+              <div class="d-flex gap-1">
+                <form action="/leaves/status/<%= leave._id %>" method="POST" class="d-inline">
+                  <input type="hidden" name="status" value="approved">
+                  <button type="submit" class="btn btn-sm btn-success py-1 px-2" title="Duyệt"><i class="bi bi-check-lg"></i></button>
+                </form>
+                <form action="/leaves/status/<%= leave._id %>" method="POST" class="d-inline">
+                  <input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Từ chối"><i class="bi bi-x-lg"></i></button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+          Không có đơn nghỉ phép nào đang chờ duyệt.
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Bảng Doanh Nghiệp & Quản Lý Đại Diện Đăng Ký Gần Đây (Dành cho Admin) -->
+<% if (!stats.isHR && typeof recentCompanies !== 'undefined' && recentCompanies && recentCompanies.length > 0) { %>
+  <div class="card shadow-sm border-0 p-4 mb-4 rounded-4" style="border-left: 4px solid #4361ee !important;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0 text-dark">
+          <i class="bi bi-buildings-fill text-primary me-2"></i>Doanh Nghiệp & Quản Lý Đại Diện Mới Đăng Ký
+        </h5>
+        <p class="text-muted small mb-0">Các công ty đăng ký sử dụng nền tảng và người đại diện quản lý nhân sự</p>
+      </div>
+      <a href="/companies" class="btn btn-sm btn-primary rounded-pill px-3">Quản Lý Tất Cả Doanh Nghiệp</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Mã Công Ty</th>
+            <th>Tên Doanh Nghiệp</th>
+            <th>Quản Lý Đại Diện (Acc Đăng Ký)</th>
+            <th>Email & SĐT Quản Lý</th>
+            <th>Gói Dịch Vụ</th>
+            <th>Trạng Thái</th>
+            <th class="text-end">Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentCompanies.forEach(c => { 
+              const mgrName = c.manager?.fullName || c.manager?.username || c.managerName || 'Chưa gán quản lý';
+              const mgrEmail = c.manager?.email || c.adminEmail;
+              const mgrPhone = c.manager?.phone || c.phone || '—';
+          %>
+            <tr>
+              <td>
+                <span class="badge bg-light text-primary border font-monospace fw-bold"><%= c.companyCode %></span>
+              </td>
+              <td>
+                <div class="fw-bold text-dark"><%= c.companyName %></div>
+                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i><%= c.address || 'Trụ sở chưa cập nhật' %></small>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">
+                  <i class="bi bi-person-badge-fill text-success me-1"></i><%= mgrName %>
+                </div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;">Đại Diện Quản Lý HR</span>
+              </td>
+              <td>
+                <div class="small text-muted"><i class="bi bi-envelope me-1"></i><%= mgrEmail %></div>
+                <div class="small text-muted"><i class="bi bi-telephone me-1"></i><%= mgrPhone %></div>
+              </td>
+              <td>
+                <span class="badge <%= c.plan === 'enterprise' ? 'bg-warning text-dark' : 'bg-primary' %> text-uppercase" style="font-size: 0.7rem;">
+                  <%= c.plan || 'trial' %>
+                </span>
+              </td>
+              <td>
+                <span class="badge <%= c.status === 'active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' %> rounded-pill px-2 py-1">
+                  <%= c.status === 'active' ? 'Hoạt Động' : 'Tạm Khóa' %>
+                </span>
+              </td>
+              <td class="text-end">
+                <% if (c.manager?._id) { %>
+                  <a href="/chat?with=<%= c.manager._id %>" class="btn btn-sm btn-outline-primary py-1 px-2" title="Chat với Quản lý này">
+                    <i class="bi bi-chat-dots-fill"></i>
+                  </a>
+                <% } %>
+                <a href="/companies" class="btn btn-sm btn-outline-secondary py-1 px-2 ms-1" title="Chi tiết">
+                  <i class="bi bi-arrow-right-circle"></i>
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% } %>
+
+<!-- Bảng nhân sự mới gia nhập -->
+<div class="card shadow-sm border-0 p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5 class="fw-bold mb-0"><i class="bi bi-person-check-fill text-success me-2"></i>Nhân Sự Mới Gia Nhập Gần Đây</h5>
+      <p class="text-muted small mb-0">Danh sách nhân viên mới tiếp nhận vào hệ thống</p>
+    </div>
+    <a href="/employees" class="btn btn-sm btn-outline-primary">Xem toàn bộ nhân viên</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mã NV</th>
+          <th>Nhân Viên</th>
+          <th>Phòng Ban</th>
+          <th>Chức Vụ</th>
+          <th>Ngày Vào Làm</th>
+          <th>Trạng Thái</th>
+          <th class="text-end">Hành Động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (recentEmployees && recentEmployees.length > 0) { %>
+          <% recentEmployees.forEach(emp => { %>
+            <tr>
+              <td><span class="badge bg-light text-dark border font-monospace"><%= emp.employeeCode %></span></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <% if (emp.avatar) { %>
+                    <img src="<%= emp.avatar %>" alt="avatar" class="avatar-sm">
+                  <% } else { %>
+                    <div class="avatar-placeholder avatar-sm"><%= emp.firstName.charAt(0) %></div>
+                  <% } %>
+                  <div>
+                    <div class="fw-bold"><%= emp.lastName %> <%= emp.firstName %></div>
+                    <small class="text-muted"><%= emp.email %></small>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge bg-info bg-opacity-10 text-info"><%= emp.department %></span></td>
+              <td><%= emp.position %></td>
+              <td><%= new Date(emp.joinDate).toLocaleDateString('vi-VN') %></td>
+              <td>
+                <% if (emp.status === 'active') { %>
+                  <span class="badge-status badge-active">Chính Thức</span>
+                <% } else if (emp.status === 'probation') { %>
+                  <span class="badge-status badge-probation">Thử Việc</span>
+                <% } else { %>
+                  <span class="badge-status badge-on_leave">Nghỉ Phép</span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <a href="/employees/view/<%= emp._id %>" class="btn btn-sm btn-outline-secondary" title="Xem hồ sơ">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="/employees/edit/<%= emp._id %>" class="btn btn-sm btn-outline-primary ms-1" title="Chỉnh sửa">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Script vẽ biểu đồ Chart.js -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('deptChart');
+    if (ctx) {
+      const rawData = <%- JSON.stringify(deptChartData || []) %>;
+      const labels = rawData.map(d => d.name);
+      const dataValues = rawData.map(d => d.count);
+
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: dataValues,
+            backgroundColor: [
+              '#4361ee', '#4cc9f0', '#2ec4b6', '#ff9f1c', '#7209b7', '#f72585'
+            ],
+            borderWidth: 2,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+            }
+          }
+        }
+      });
+    }
+  });
+</script>

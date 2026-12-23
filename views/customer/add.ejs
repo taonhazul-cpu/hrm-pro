@@ -1,0 +1,67 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-person-plus text-primary me-2"></i>Thêm Mới Người Dùng</h2>
+        <p class="text-muted small mb-0">Nhập đầy đủ thông tin hồ sơ khách hàng/người dùng vào hệ thống</p>
+      </div>
+      <a href="/customers" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Quay Lại Danh Sách
+      </a>
+    </div>
+
+    <div class="card shadow-sm p-4">
+      <form action="/customers/add" method="POST" enctype="multipart/form-data">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="lastName" class="form-label fw-semibold">Họ <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="lastName" name="lastName" value="<%= customer.lastName || '' %>" placeholder="Nguyễn" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="firstName" class="form-label fw-semibold">Tên <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="firstName" name="firstName" value="<%= customer.firstName || '' %>" placeholder="Văn An" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="tel" class="form-label fw-semibold">Số Điện Thoại <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+              <input type="tel" class="form-control" id="tel" name="tel" value="<%= customer.tel || '' %>" placeholder="0987654321" required>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="email" class="form-label fw-semibold">Địa chỉ Email <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="email" name="email" value="<%= customer.email || '' %>" placeholder="khachhang@example.com" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="details" class="form-label fw-semibold">Chi Tiết / Ghi Chú Hồ Sơ</label>
+          <textarea class="form-control" id="details" name="details" rows="3" placeholder="Nhập thêm ghi chú công việc, địa chỉ, hoặc sở thích..."><%= customer.details || '' %></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label for="avatarInput" class="form-label fw-semibold">Ảnh Đại Diện (Tùy chọn)</label>
+          <input class="form-control" type="file" id="avatarInput" name="avatar" accept="image/*">
+          <div class="mt-3">
+            <img id="avatarPreview" src="#" alt="Preview" style="display: none; max-width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid #0d6efd;">
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="/customers" class="btn btn-secondary px-4">Hủy Bỏ</a>
+          <button type="submit" class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-check2-circle me-1"></i> Thêm Khách Hàng
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
